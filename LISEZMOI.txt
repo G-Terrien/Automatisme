@@ -1,6 +1,6 @@
 ==========================================================================
 AUTOMATISMES — Seconde & Première
-Fichier de référence : LISEZMOI.txt — version du 14/10/2026
+Fichier de référence : LISEZMOI.txt — version 0.5
 ==========================================================================
 
 1. CE QU'EST LE PROGRAMME
