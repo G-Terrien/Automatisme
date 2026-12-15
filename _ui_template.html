@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Automatismes - Lycee</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: #0f172a; color: #e2e8f0; line-height: 1.5; font-size: 16px;
+}
+header {
+  background: linear-gradient(135deg, #1e293b, #0f172a);
+  padding: 18px 24px; border-bottom: 2px solid #38bdf8;
+  position: sticky; top: 0; z-index: 100; box-shadow: 0 4px 20px rgba(0,0,0,.4);
+}
+header h1 { font-size: 1.35rem; display: flex; align-items: center; gap: 10px; }
+header h1 .badge {
+  background: #38bdf8; color: #0f172a; padding: 2px 10px;
+  border-radius: 20px; font-size: .7rem; font-weight: 700; letter-spacing: .5px;
+}
+header .sub { color: #94a3b8; font-size: .85rem; margin-top: 3px; }
+main { max-width: 1200px; margin: 0 auto; padding: 20px; }
+.panel {
+  background: #1e293b; border: 1px solid #475569; border-radius: 12px;
+  padding: 18px; margin-bottom: 18px;
+}
+.panel h2 {
+  font-size: 1.05rem; color: #38bdf8; margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+label.field { display: flex; flex-direction: column; gap: 5px; font-size: .85rem; color: #94a3b8; }
+select, input {
+  background: #0f172a; color: #e2e8f0; border: 1px solid #475569;
+  border-radius: 8px; padding: 8px 10px; min-width: 120px; font-family: inherit; font-size: .92rem;
+}
+select:focus, input:focus { outline: 2px solid #38bdf8; outline-offset: 1px; }
+button {
+  cursor: pointer; border: none; border-radius: 8px; padding: 9px 16px;
+  font-weight: 600; font-family: inherit; font-size: .92rem; transition: background .15s;
+}
+.btn-primary { background: #38bdf8; color: #0f172a; }
+.btn-primary:hover { background: #7dd3fc; }
+.btn-secondary { background: #334155; color: #e2e8f0; }
+.btn-secondary:hover { background: #475569; }
+.btn-ghost { background: transparent; color: #94a3b8; border: 1px solid #475569; }
+.btn-ghost:hover { color: #e2e8f0; border-color: #38bdf8; }
+.theme-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px; margin-top: 0; }
+.chip.comp { border-style: dashed; opacity: .8; }
+.chip {
+  background: #0f172a; border: 1px solid #475569; border-radius: 10px;
+  padding: 12px 14px; cursor: pointer; font-size: .95rem; user-select: none;
+  transition: border .15s, background .15s; touch-action: manipulation;
+  display: flex; flex-wrap: wrap; align-items: center; align-content: flex-start; gap: 6px 10px; min-height: 46px;
+}
+.chip:hover { border-color: #38bdf8; background: #16223a; }
+.chip:active { transform: scale(.98); }
+.chip.active { background: #38bdf8; color: #0f172a; border-color: #38bdf8; font-weight: 700; }
+.chip .chnum { background: #1e293b; border: 1px solid #475569; color: #38bdf8; font-weight: 700; border-radius: 8px; min-width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.chip.active .chnum { background: #0f172a; border-color: #0f172a; color: #38bdf8; }
+.chip .chtxt { flex: 1; line-height: 1.3; }
+.chip .cnt { opacity: .65; font-size: .78rem; margin-left: 4px; white-space: nowrap; }
+.chip .chx { background: transparent; border: none; color: inherit; font-size: .8rem; padding: 2px 6px; cursor: pointer; flex-shrink: 0; }
+.chip .subrow { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+.chip .subchip { background: #1e293b; border: 1px solid #475569; border-radius: 14px; padding: 3px 10px; font-size: .78rem; cursor: pointer; user-select: none; }
+.chip .subchip:hover { border-color: #38bdf8; }
+.chip .subchip.sel { background: #818cf8; border-color: #818cf8; color: #0f172a; font-weight: 600; }
+.chip .famblk { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip .famchip { background: #0f172a; border: 1px solid #64748b; border-radius: 14px; padding: 3px 10px; font-size: .8rem; font-weight: 600; cursor: pointer; user-select: none; }
+.chip .famchip:hover { border-color: #38bdf8; }
+.chip .famchip.sel { background: #818cf8; border-color: #818cf8; color: #0f172a; }
+.chip .famx { background: none; border: none; color: inherit; cursor: pointer; font-size: .7rem; padding: 0 0 0 2px; }
+.grid6 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.grid6.g2 { grid-template-columns: repeat(2, 1fr); }
+.bilan-row { display: flex; gap: 10px; border: 1px solid #475569; border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: #0f172a; }
+.bilan-row.bok { border-color: #22c55e; }
+.bilan-row.bko { border-color: #ef4444; }
+.bilan-num { font-weight: 700; color: #38bdf8; flex-shrink: 0; width: 22px; }
+.bilan-body { flex: 1; }
+.bilan-q { font-weight: 600; margin-bottom: 4px; }
+.bilan-a { font-size: .9rem; }
+.bilan-a b { color: #22c55e; }
+.bilan-a .ko { color: #ef4444; }
+.bilan-c { font-size: .78rem; color: #94a3b8; margin-top: 5px; border-left: 2px solid #38bdf8; padding-left: 8px; }
+.qcard { background: #0f172a; border: 1px solid #475569; border-radius: 10px; padding: 14px; position: relative; }
+.qcard .qnum {
+  position: absolute; top: 10px; right: 12px; background: #334155; color: #38bdf8;
+  width: 28px; height: 28px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-weight: 700; font-size: .85rem;
+}
+.qcard .qtheme { color: #94a3b8; font-size: .7rem; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.qcard .qstmt { font-size: 1rem; margin: 6px 0 12px; min-height: 1.5em; }
+.opts { display: flex; flex-direction: column; gap: 6px; }
+.opt {
+  background: #1e293b; border: 1px solid #475569; border-radius: 10px;
+  padding: 12px 14px; cursor: pointer; font-size: 1rem; transition: .12s; touch-action: manipulation;
+  display: flex; gap: 10px; align-items: flex-start; min-height: 44px;
+}
+.opt:active { transform: scale(.99); }
+.opt:hover { border-color: #38bdf8; background: #334155; }
+.opt .ltr { font-weight: 700; color: #38bdf8; flex-shrink: 0; }
+.opt.sel { border-color: #818cf8; background: rgba(129,140,248,.15); }
+.opt.correct { border-color: #22c55e; background: rgba(34,197,94,.18); }
+.opt.correct .ltr { color: #22c55e; }
+.opt.wrong { border-color: #ef4444; background: rgba(239,68,68,.15); }
+.opt.locked { cursor: default; }
+.opt:focus { outline: 2px solid #38bdf8; outline-offset: 1px; }
+.corr-box { background: #0b1220; border-left: 3px solid #38bdf8; border-radius: 6px; padding: 10px 12px; margin-top: 10px; font-size: .85rem; color: #cbd5e1; }
+.corr-box b { color: #38bdf8; }
+.corr-box .ok { color: #22c55e; }
+.corr-box .ko { color: #ef4444; }
+.answ { margin-top: 10px; }
+.answ .ans-in { width: 100%; }
+.ans-given { font-size: .92rem; margin: 8px 0 2px; }
+.ans-given.aok { color: #22c55e; }
+.ans-given.ako { color: #ef4444; }
+.ovblank { border-bottom: clamp(2px, .4vh, 3px) dashed #64748b; min-height: clamp(1.6rem, 5vh, 3.4rem); margin-top: clamp(4px, 1vh, 10px); }
+.toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+.scorebar { font-size: 1rem; font-weight: 600; color: #38bdf8; }
+.progress { height: 6px; background: #0f172a; border-radius: 3px; overflow: hidden; margin-top: 8px; }
+.progress > div { height: 100%; background: linear-gradient(90deg, #38bdf8, #22c55e); width: 0; transition: width .3s; }
+.hint { font-size: .78rem; color: #94a3b8; margin-top: 6px; }
+.overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,.95); z-index: 1000;
+  display: none; flex-direction: column; padding: 14px 18px;
+}
+.overlay.show { display: flex; }
+.overlay-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.overlay-body { flex: 1; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; max-width: 1750px; margin: 0 auto; width: 100%; min-height: 0; overflow-y: auto; }
+.ovgrid { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 14px; width: 100%; flex: 1 0 auto; margin: auto 0; }
+.ovgrid.g2 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(1, 1fr); }
+.ovgrid.g3 { grid-template-rows: repeat(1, 1fr); }
+.ovgrid.g4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, 1fr); }
+.ovcard {
+  background: #1e293b; border: 2px solid #475569; border-radius: 14px;
+  padding: clamp(10px, 1.6vh, 22px) clamp(12px, 1.4vw, 24px); display: flex; flex-direction: column; gap: clamp(6px, 1vh, 14px); min-height: 0; overflow: hidden;
+}
+.ovcard .ovnum { color: #38bdf8; font-weight: 700; font-size: clamp(.8rem, 1.4vh, 1.05rem); text-transform: uppercase; letter-spacing: .5px; }
+.ovcard .ovq { font-size: clamp(1.25rem, 3vh, 2.3rem); font-weight: 600; line-height: 1.25; }
+.ovcard .ovq svg { max-height: 14vh; }
+.ovcard .ovq svg.sq { max-height: 16vh; }
+.ovcard .ovopt { display: flex; gap: 12px; align-items: baseline; font-size: clamp(1rem, 2.3vh, 1.7rem); padding: 3px 0; }
+.ovcard .ovopt .ltr { color: #38bdf8; font-weight: 700; flex-shrink: 0; }
+.ovcard .ovgood {
+  background: rgba(34,197,94,.18); border: 2px solid #22c55e; border-radius: 10px;
+  padding: clamp(6px, 1.2vh, 14px) clamp(8px, 1.2vw, 18px); font-size: clamp(1.1rem, 2.6vh, 1.9rem);
+  display: flex; gap: 10px; align-items: baseline;
+}
+.ovcard .ovgood .ltr { flex-shrink: 0; }
+.ovcard .ovcorr { font-size: clamp(.8rem, 1.7vh, 1.15rem); color: #cbd5e1; border-left: 3px solid #38bdf8; padding-left: 10px; line-height: 1.35; }
+
+.math { font-family: "Cambria Math", "Times New Roman", serif; font-style: italic; white-space: nowrap; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: .85em; line-height: 1.2; margin: 0 .15em; }
+.frac .num { border-bottom: 1.2px solid currentColor; padding: 0 .25em; }
+.frac .den { padding: 0 .25em; }
+.sqrt .rad { border-top: 1.2px solid currentColor; padding: 0 .15em; }
+.vec { display: inline-block; position: relative; }
+.vec::before { content: "\2192"; position: absolute; left: 0; right: 0; bottom: 100%; text-align: center; font-style: normal; font-size: .9em; }
+.overline { text-decoration: overline; }
+.empty { color: #94a3b8; text-align: center; padding: 30px; font-style: italic; }
+@media (max-width: 640px) {
+  .ovgrid, .ovgrid.g2, .ovgrid.g3, .ovgrid.g4 { grid-template-columns: 1fr; }
+  .grid6, .grid6.g2 { grid-template-columns: 1fr; }
+  .ovcard .ovq { font-size: 1.05rem; }
+  .ovcard .ovopt { font-size: .9rem; }
+  .ovcard .ovgood { font-size: .95rem; }
+  header h1 { font-size: 1.1rem; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Automatismes <span class="badge">Rituel début d'heure</span></h1>
+  <div class="sub">Seconde &amp; Première — épreuve anticipée sans calculatrice — automatismes des cahiers Mathaléa (BO 2026)</div>
+</header>
+<main>
+  <section class="panel" id="cfgPanel">
+    <h2>1. Configuration de la séance</h2>
+        <details style="margin-bottom:14px">
+      <summary style="cursor:pointer;color:#38bdf8;font-size:.92rem;font-weight:600;padding:4px 0">Mode d'emploi (30 secondes)</summary>
+      <div class="hint" style="margin-top:8px;line-height:1.7">
+        1. Choisissez le niveau, le mode de r&#233;ponse, le nombre de questions (2 &#224; 6) puis les chapitres du jour (aucun chapitre coch&#233; = m&#233;lange vari&#233;).<br>
+        2. Mode &#171; Propositions &#187; coch&#233; : chaque question offre 4 r&#233;ponses. D&#233;coch&#233; : r&#233;ponse courte, l'&#233;l&#232;ve r&#233;dige sa r&#233;ponse et la correction affiche la r&#233;ponse attendue.<br>
+        3. La graine rend la s&#233;ance reproductible : m&#234;me graine = m&#234;mes questions, aujourd'hui comme chez un coll&#232;gue.<br>
+        4. &#171; G&#233;n&#233;rer &#187; : les &#233;l&#232;ves r&#233;pondent sur ardoise ou papier, puis &#171; Corriger la s&#233;ance &#187;.<br>
+        5. &#171; Vid&#233;oprojeter &#187; : les questions en plein &#233;cran, puis la correction sans les mauvaises r&#233;ponses (Espace = basculer, &#201;chap = fermer).<br>
+        6. &#171; Exporter image &#187; : un PNG questions + corrig&#233;s pour le cahier de textes ; le bilan se copie en texte ou s'exporte en PNG.<br>
+        Tout est calculable de t&#234;te, sans calculatrice, conform&#233;ment aux cahiers d'automatismes.
+      </div>
+    </details>
+    <div class="row">
+      <label class="field">Niveau
+        <select id="niveau"><option value="2nde">Seconde</option><option value="1ere">Première</option></select>
+      </label>
+      <label class="field">Mode de réponse
+        <span style="display:inline-flex;align-items:center;gap:8px;min-height:37px">
+          <input type="checkbox" id="propMode" checked>
+          <span>Propositions de réponses</span>
+        </span>
+      </label>
+      <label class="field">Questions
+        <select id="qCount" title="Nombre de questions de la s&#233;ance">
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+          <option value="6" selected>6</option>
+        </select>
+      </label>
+      <label class="field">Graine du jour (reproductible)
+        <input type="number" id="seed" value="20260704" style="min-width:140px">
+      </label>
+      <button class="btn-ghost" id="todaySeed" title="Date du jour">Aujourd'hui</button>
+    </div>
+    <div class="hint" id="modeHint" style="margin-top:6px">Mode propositions : chaque question offre 4 réponses à choisir.</div>
+    <div style="margin-top:14px">
+      <div style="color:#94a3b8;font-size:.85rem;margin-bottom:4px">Chapitres du jour <span id="themeCount" style="opacity:.7"></span></div>
+      <div class="theme-grid" id="themeGrid"></div>
+      <div class="hint">Cochez les chapitres de la séance (numérotation des cahiers d'automatismes). Si aucun chapitre choisi, un mélange varié est proposé. D&#233;pliez un chapitre (&#9662;) pour ne garder que certains types de questions.</div>
+    </div>
+    <div class="toolbar" style="margin-top:16px">
+      <button class="btn-primary" id="generateBtn">Générer 6 questions</button>
+      <button class="btn-secondary" id="rerollBtn" title="Regenere la seance avec de nouvelles valeurs aleatoires (meme selection de chapitres), toujours calculables de tete">Refresh : nouvelles données</button>
+      <button class="btn-secondary" id="courseBtn" title="10 questions mentales transversales, reponse courte, 3 minutes chronometrees">Course aux nombres</button>
+      <button class="btn-ghost" id="allThemesBtn">Tout (dé)cocher</button>
+    </div>
+  </section>
+
+  <section class="panel" id="quizPanel" style="display:none">
+    <div class="toolbar">
+      <h2 style="margin:0;flex:1">2. Automatismes — répondez puis corrigez</h2>
+      <span class="scorebar" id="liveScore"></span>
+      <span class="scorebar" id="courseChrono" style="display:none"></span>
+    </div>
+    <div class="progress"><div id="progBar"></div></div>
+    <div class="grid6" id="quizGrid" style="margin-top:16px"></div>
+    <div class="toolbar" style="margin-top:16px">
+      <button class="btn-primary" id="revealBtn">Corriger la séance</button>
+      <button class="btn-secondary" id="resetAnswersBtn">Effacer mes réponses</button>
+      <button class="btn-secondary" id="zoomBtn">Vidéoprojeter (zoom)</button>
+      <button class="btn-secondary" id="exportBtn" title="Image PNG des questions avec corriges, a coller dans le cahier de textes">Exporter image (PNG)</button>
+      <button class="btn-secondary" id="refreshBtn" title="Nouvelles valeurs aleatoires, memes chapitres">Refresh</button>
+      <button class="btn-ghost" id="backToCfgBtn">Retour config</button>
+    </div>
+  </section>
+
+  <section class="panel" id="bilanPanel" style="display:none;margin-top:16px">
+    <div class="toolbar">
+      <h2 style="margin:0;flex:1">3. Bilan de la séance</h2>
+      <span class="scorebar" id="bilanScore"></span>
+    </div>
+    <div id="bilanList" style="margin-top:12px"></div>
+    <div class="toolbar" style="margin-top:12px">
+      <button class="btn-primary" id="copyBilanBtn">Copier le bilan (texte)</button>
+      <button class="btn-secondary" id="exportBilanBtn">Exporter le bilan (PNG)</button>
+    </div>
+  </section>
+</main>
+
+<footer style="text-align:center;color:#64748b;font-size:.78rem;padding:8px 20px 26px">
+  G&#233;n&#233;rateur d'automatismes &#8212; Seconde &amp; Premi&#232;re &#8212; cahiers MathAL&#233;a &#8212; &#233;preuve anticip&#233;e sans calculatrice &#8212; version du 14/10/2026
+</footer>
+
+<div class="overlay" id="overlay">
+  <div class="overlay-top">
+    <div style="color:#94a3b8;font-size:.95rem" id="ovInfo">Vidéoprojection — Les questions</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button class="btn-primary" id="ovToggle">Voir la correction</button>
+      <button class="btn-ghost" id="ovClose">Fermer (Échap)</button>
+    </div>
+  </div>
+  <div class="overlay-body">
+    <div class="ovgrid" id="ovGrid"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// ============================================================
+// MOTEUR (inclus ci-dessous)
+// ============================================================
+%%ENGINE%%
+
+// ============================================================
+// RENDU MATHEMATIQUE (mini LaTeX -> HTML)
+// ============================================================
+// ============================================================
+// ACCENTS FRANCAIS (le moteur reste ASCII pour cscript ;
+// l affichage restaure l orthographe complete)
+// ============================================================
+var FR_MAP = [
+  "coute", "coûte",
+  "Coute", "Coûte",
+  "d environ", "d'environ",
+  "l antecedent", "l'antécédent",
+  "L antecedent", "L'antécédent",
+  "l esperance", "l'espérance",
+  "L esperance", "L'espérance",
+  "L expression", "L'expression",
+  "L ensemble", "L'ensemble",
+  "differentes", "différentes",
+  "esperance", "espérance",
+  "pave", "pavé",
+  "cone", "cône", "Cone", "Cône", "reconnait", "reconnaît", "Reconnait", "Reconnaît", "l intervalle", "l'intervalle",
+  " d adherents", " d'adhérents", "l annee", "l'année", "annee", "année", "designe", "désigne", "adherents", "adhérents", "adherent", "adhérent", "revient a ", "revient à ",
+  "reference", "référence", "Reference", "Référence", "evaluer", "évaluer", "Evaluer", "Évaluer", "controler", "contrôler", "Controler", "Contrôler", "Decimaux", "Décimaux", "decimaux", "décimaux", "Trigonometrie", "Trigonométrie", " a etapes", " à étapes", "etapes", "étapes", "Etapes", "Étapes",
+  "orthonorme", "orthonormé",
+  "aleatoire", "aléatoire",
+  "repere", "repère",
+  "ramene", "ramène",
+  // elisions (avant tout le reste)
+  " d une", " d'une", " d un", " d'un", " d environ", " d'environ", " d evolution", " d'évolution",
+  " d unites", " d'unités", " d heure", " d'heure", " d equation", " d'équation",
+  " d ordonnee", " d'ordonnée",
+  "l image", "l'image", "L image", "L'image", "l ensemble", "l'ensemble",
+  "l equation", "l'équation", "l inequation", "l'inéquation",
+  "l ordonnee", "l'ordonnée", "l abscisse", "l'abscisse", "l aire", "l'aire", "L aire", "L'aire",
+  "l angle", "l'angle", "l axe", "l'axe", "l hypotenuse", "l'hypoténuse",
+  "l unite", "l'unité", "l exterieur", "l'extérieur", "l origine", "l'origine",
+  "l exposant", "l'exposant", "l inverse", "l'inverse", "L inverse", "L'inverse",
+  "l ordre", "l'ordre", "l echelle", "l'échelle", "l autre", "l'autre", "l un ", "l'un ",
+  " c est", " c'est", " n est", " n'est", " s agit", " s'agit", " s ecrit", " s'écrit",
+  "N ont", "N'ont", "est-a-dire", "est-à-dire", "Aujourd'hui", "Aujourd'hui", "aujourd hui", "aujourd'hui",
+  "l etendue", "l'étendue", "L etendue", "L'étendue", "l ecart", "l'écart", "l effectif", "l'effectif",
+  " d eleves", " d'élèves", "qu un", "qu'un", "qu il", "qu'il",
+  "L equation", "L'équation", "s annule", "s'annule", "s additionnent", "s'additionnent",
+  "est egal a", "est égal à", "environ egal a", "environ égal à", "ou egal a", "ou égal à",
+  "D apres", "D'après", "jusqu a", "jusqu'à", "l intersection", "l'intersection", "l union", "l'union",
+  // prepositions et locutions
+  "un de a", "un dé à", " a l'", " à l'", " a droite", " à droite", " a gauche", " à gauche", " a moustaches", " à moustaches", " a six", " à six", " a une autre", " à une autre",
+  "est situe a", "est situé à", "superieur a", "supérieur à", "superieure a", "supérieure à",
+  "inferieur a", "inférieur à", "inferieure a", "inférieure à", "oppose a", "opposé à",
+  "adjacent a", "adjacent à", "deux des", "deux dés", "au dessus", "au-dessus",
+  " EUR", " €",
+  // mots (les plus longs d abord)
+  "Denominateur", "Dénominateur", "denominateur", "dénominateur",
+  "Numerateur", "Numérateur", "numerateur", "numérateur",
+  "proportionnalite", "proportionnalité", "Proportionnalite", "Proportionnalité",
+  "trigonometrique", "trigonométrique", "trigonometrie", "trigonométrie",
+  "independance", "indépendance", "Independants", "Indépendants", "independants", "indépendants",
+  "equiprobables", "équiprobables", "elementaire", "élémentaire",
+  "consecutives", "consécutives", "complementaire", "complémentaire",
+  "Complement", "Complément", "complement", "complément",
+  "quatrieme", "quatrième", "Quatrieme", "Quatrième",
+  "troisieme", "troisième", "Troisieme", "Troisième",
+  "deuxieme", "deuxième", "premiere", "première", "Premiere", "Première", "PREMIERE", "PREMIÈRE",
+  "antecedents", "antécédents", "Antecedents", "Antécédents", "antecedent", "antécédent",
+  "ordonnees", "ordonnées", "Ordonnee", "Ordonnée", "ordonnee", "ordonnée",
+  "coordonnees", "coordonnées", "Coordonnees", "Coordonnées",
+  "probabilites", "probabilités", "Probabilites", "Probabilités", "probabilite", "probabilité",
+  "evolutions", "évolutions", "Evolution", "Évolution", "evolution", "évolution",
+  "equations", "équations", "Equation", "Équation", "equation", "équation",
+  "inequations", "inéquations", "Inequation", "Inéquation", "inequation", "inéquation",
+  "reponses", "réponses", "Reponse", "Réponse", "reponse", "réponse",
+  "frequences", "fréquences", "Frequence", "Fréquence", "frequence", "fréquence",
+  "quantites", "quantités", "Quantite", "Quantité", "quantite", "quantité",
+  "ecritures", "écritures", "Ecriture", "Écriture", "ecriture", "écriture",
+  "Ecrire", "Écrire", "ecrire", "écrire",
+  "unites", "unités", "Unites", "Unités", "unite", "unité",
+  "durees", "durées", "Durees", "Durées", "duree", "durée",
+  "perimetres", "périmètres", "Perimetres", "Périmètres", "perimetre", "périmètre",
+  "negatifs", "négatifs", "Negatif", "Négatif", "negatif", "négatif",
+  "decroissantes", "décroissantes", "Decroissante", "Décroissante", "decroissante", "décroissante",
+  "superieurs", "supérieurs", "Superieur", "Supérieur", "superieur", "supérieur",
+  "inferieurs", "inférieurs", "Inferieur", "Inférieur", "inferieur", "inférieur",
+  "inferieure", "inférieure", "superieure", "supérieure",
+  "decimales", "décimales", "decimaux", "décimaux", "Decimale", "Décimale", "decimale", "décimale", "decimal", "décimal",
+  "donnees", "données", "Donnees", "Données",
+  "series", "séries", "Serie", "Série", "serie", "série",
+  "developpee", "développée", "Developper", "Développer", "developper", "développer",
+  "Derivee", "Dérivée", "derivee", "dérivée", "Derive", "Dérive", "derive", "dérive",
+  "Derivation", "Dérivation", "derivation", "dérivation",
+  "arithmetique", "arithmétique", "Arithmetique", "Arithmétique",
+  "geometrique", "géométrique", "Geometrique", "Géométrique",
+  "colinearite", "colinéarité", "Colinearite", "Colinéarité",
+  "modelisation", "modélisation", "Modelisation", "Modélisation",
+  "operations", "opérations", "Operations", "Opérations",
+  "priorites", "priorités", "Priorites", "Priorités",
+  "Decomposition", "Décomposition", "decomposition", "décomposition",
+  "opposees", "opposées", "Opposees", "Opposées", "opposes", "opposés", "oppose", "opposé",
+  "carrees", "carrées", "carres", "carrés", "Carre", "Carré", "carre", "carré",
+  "cotes", "côtés", "Cote", "Côté", "cote", "côté",
+  "degre", "degré", "Degre", "Degré", "degres", "degrés",
+  "pesent", "pèsent", "pese", "pèse", "gateau", "gâteau", "Gateau", "Gâteau",
+  "echelle", "échelle", "Echelle", "Échelle",
+  "etendue", "étendue", "Etendue", "Étendue", "Etude", "Étude", "etude", "étude",
+  "etudier", "étudier", "Etudier", "Étudier",
+  "ecart", "écart", "Ecart", "Écart", "egaux", "égaux",
+  "exterieur", "extérieur", "Exterieur", "Extérieur",
+  "experience", "expérience", "Experience", "Expérience",
+  "composee", "composée", "identite", "identité", "Identite", "Identité",
+  "Parametre", "Paramètre", "parametre", "paramètre",
+  "mediane", "médiane", "Mediane", "Médiane", "ponderee", "pondérée",
+  "dispersee", "dispersée", "apparait", "apparaît",
+  "Evenement", "Événement", "evenement", "événement",
+  "Boite", "Boîte", "melange", "mélange", "Melange", "Mélange", "varie", "varié",
+  "meme", "même", "Meme", "Même", "apres", "après", "Apres", "Après",
+  "deja", "déjà", "enlete", "enlève", "achete", "achète",
+  "cinema", "cinéma", "theatre", "théâtre", 
+  "eleves", "élèves", "seance", "séance", "Seance", "Séance",
+  "probleme", "problème", "Probleme", "Problème", "problemes", "problèmes",
+  "Resoudre", "Résoudre", "resoudre", "résoudre",
+  "Reduire", "Réduire", "reduire", "réduire", "reduite", "réduite",
+  "Determiner", "Déterminer", "determiner", "déterminer",
+  "Representer", "Représenter", "representer", "représenter",
+  "Interpreter", "Interpréter", "interpreter", "interpréter",
+  "representee", "représentée", "cumulees", "cumulées", "marquee", "marquée",
+  "l ecart", "L'écart", "impossible a déterminer", "impossible à déterminer", "Impossible a déterminer", "Impossible à déterminer",
+  "Reperer", "Repérer", "reperage", "repérage", "Reperage", "Repérage", "represente", "représente", "Represente", "Représente", "categorie", "catégorie", "Categorie", "Catégorie",
+  "litteral", "littéral", "Litteral", "Littéral",
+  "irreductible", "irréductible", "Irreductible", "Irréductible",
+  "Thales", "Thalès", "hypotenuse", "hypoténuse", "Hypotenuse", "Hypoténuse",
+  "paralleles", "parallèles", "parallele", "parallèle",
+  "graduee", "graduée", "graduees", "graduées",
+  "Reciproque", "Réciproque", "reciproque", "réciproque",
+  "differents", "différents", "Different", "Différent",
+  "corrige", "corrigé", "Corrige", "Corrigé", "corriges", "corrigés",
+  "generee", "générée", "generees", "générées", "selectionne", "sélectionné",
+  "debut", "début", "epreuve", "épreuve", "Epreuve", "Épreuve",
+  "anticipee", "anticipée", "Videoprojection", "Vidéoprojection",
+  "Echap", "Échap", "reduit", "réduit"
+,
+  "train roule a", "train roule à", "revient a multiplier", "revient à multiplier",
+  "multipliees", "multipliées", "multipliee", "multipliée", "multiplie par", "multiplié par",
+  "lycee", "lycée", "Lycee", "Lycée",
+  "resout", "résout", "Resout", "Résout",
+  "cherchee", "cherchée"
+,
+  "entrees", "entrées", "entree", "entrée",
+  "modeles", "modèles", "Une infinite", "Une infinité",
+  "distance a zero", "distance à zéro", "boite", "boîte",
+  "triee", "triée", "Etapes", "Étapes", "definition", "définition", "definie", "définie", "Definie", "Définie",
+  "symetrie", "symétrie", "equilateral", "équilatéral", "Developpement", "Développement"
+,
+  "negligeable", "négligeable", "difference", "différence", "Difference", "Différence",
+  "egalite", "égalité", "Egalite", "Égalité"
+,
+  "lineaire", "linéaire", "representative", "représentative", "estimee", "estimée",
+  "dixieme", "dixième", "moitie", "moitié", "resultats", "résultats", "criteres", "critères",
+  // revue experte : elisions manquantes
+  " d obtenir", " d'obtenir", " d inscrits", " d'inscrits", " d antécédents", " d'antécédents",
+  " d eau", " d'eau", " d essence", " d'essence", "l espagnol", "l'espagnol", " s écrire", " s'écrire",
+  // revue experte : accents manquants
+  "adaptee", "adaptée", "Adaptee", "Adaptée", "Unite", "Unité",
+  "d ages", "d'âges", "cartesienne", "cartésienne", "Cartesienne", "Cartésienne",
+  "tableau croise", "tableau croisé", "distributivite", "distributivité", "Distributivite", "Distributivité",
+  "egales", "égales", " eleve", " élève", "Fraction a etage", "Fraction à étage",
+  " etait", " était", " ete ", " été ", "frere", "frère", "Frere", "Frère", "soeur", "sœur", "Soeur", "Sœur",
+  "kilometres", "kilomètres", "kilometre", "kilomètre", "manege", "manège",
+  " marque", " marqué", "Calcul mele", "Calcul mêlé", "numerique", "numérique", "Numerique", "Numérique",
+  "operatoires", "opératoires", "parentheses", "parenthèses", "Parentheses", "Parenthèses",
+  "pointilles", "pointillés", "resultat", "résultat", "Resultat", "Résultat",
+  "tracee", "tracée", "verifie", "vérifie", "participent a", "participent à",
+  "appartient a", "appartient à", "Appartenance a", "Appartenance à", "CM repete", "CM répété",
+  "Oppose", "Opposé",
+  // revue experte : mots capitalises des sous-types et options
+  "Completer", "Compléter", "Denombrer", "Dénombrer", "Esperance", "Espérance",
+  "Lineaire", "Linéaire", "Linearite", "Linéarité", "Reconnaitre", "Reconnaître",
+  "Regles", "Règles", "Validite", "Validité", "Zero", "Zéro",
+  "Decomposer", "Décomposer", "decomposer", "décomposer",
+  "Inequations", "Inéquations", "tournee", "tournée",
+  "l écriture", "l'écriture", "L écriture", "L'écriture",
+  "l égalité", "l'égalité", "l expression", "l'expression", "l urne", "l'urne", "L urne", "L'urne",
+  "l univers", "l'univers", "d antécédents", "d'antécédents", "d abscisses", "d'abscisses",
+  "d abord", "d'abord", "l interieur", "l'intérieur", "d après", "d'après",
+  "d abscisse", "d'abscisse", "zero", "zéro"
+];
+
+function fr(s) {
+  var t = "" + s;
+  for (var i = 0; i < FR_MAP.length; i += 2) {
+    t = t.split(FR_MAP[i]).join(FR_MAP[i + 1]);
+  }
+  // "de 100 a 120" -> "de 100 à 120"
+  t = t.replace(/de (\d+) a (\d+)/g, "de $1 à $2");
+  t = t.replace(/de (\d+),(\d+) a (\d+),(\d+)/g, "de $1,$2 à $3,$4");
+  return t;
+}
+
+function renderMath(s) {
+  var out = "";
+  var i = 0;
+  var txt = fr(s);
+  if (txt.indexOf("$") < 0) {
+    if (/\\|\^|_/.test(txt)) return "<span class='math'>" + mathToHtml(txt) + "</span>";
+    return txt;
+  }
+  while (i < txt.length) {
+    if (txt.charAt(i) === "$") {
+      var j = txt.indexOf("$", i + 1);
+      if (j < 0) { out += txt.substring(i); break; }
+      out += "<span class='math'>" + mathToHtml(txt.substring(i + 1, j)) + "</span>";
+      i = j + 1;
+    } else {
+      out += txt.charAt(i);
+      i++;
+    }
+  }
+  return out;
+}
+
+// Fractions a accolades equilibrees : gere \dfrac{10^{15}}{10^{8}} (exposants dans num/den)
+function extractBraceGroup(s, start) {
+  if (s.charAt(start) !== "{") return null;
+  var depth = 0;
+  for (var i = start; i < s.length; i++) {
+    var c = s.charAt(i);
+    if (c === "{") depth++;
+    else if (c === "}") { depth--; if (depth === 0) return { content: s.substring(start + 1, i), end: i + 1 }; }
+  }
+  return null;
+}
+function replaceFracs(m, cmd) {
+  var out = "", i = 0, tok = "\\" + cmd + "{";
+  while (true) {
+    var p = m.indexOf(tok, i);
+    if (p < 0) { out += m.substring(i); return out; }
+    var g1 = extractBraceGroup(m, p + tok.length - 1);
+    if (!g1 || m.charAt(g1.end) !== "{") { out += m.substring(i, p + tok.length); i = p + tok.length; continue; }
+    var g2 = extractBraceGroup(m, g1.end);
+    if (!g2) { out += m.substring(i, p + tok.length); i = p + tok.length; continue; }
+    out += m.substring(i, p) + "<span class='frac'><span class='num'>" + replaceFracs(g1.content, cmd) + "</span><span class='den'>" + replaceFracs(g2.content, cmd) + "</span></span>";
+    i = g2.end;
+  }
+}
+function mathToHtml(m) {
+  // echappement minimal
+  m = m.split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;");
+  // fractions
+  m = replaceFracs(m, "dfrac");
+  m = replaceFracs(m, "frac");
+  // racine
+  m = m.replace(/\\sqrt\{([^{}]*)\}/g, "<span class='sqrt'>&radic;<span class='rad'>$1</span></span>");
+  // puissances x^{...} et x^c
+  m = m.replace(/\^\{([^{}]+)\}/g, "<sup>$1</sup>");
+  m = m.replace(/\^(-?\d+)/g, "<sup>$1</sup>");
+  m = m.replace(/\^([a-zA-Z])/g, "<sup>$1</sup>");
+  // indices
+  m = m.replace(/_\{([^{}]+)\}/g, "<sub>$1</sub>");
+  m = m.replace(/_([a-zA-Z0-9]+)/g, "<sub>$1</sub>");
+  // vecteurs
+  m = m.replace(/\\vec\{([^{}]+)\}/g, "<span class='vec'>$1</span>");
+  // overline (contraire)
+  m = m.replace(/\\overline\{([^{}]+)\}/g, "<span class='overline'>$1</span>");
+  // operations
+  m = m.replace(/\\sin/g, "sin");
+  m = m.replace(/\\cos/g, "cos");
+  m = m.replace(/\\tan/g, "tan");
+  m = m.replace(/\\left/g, "");
+  m = m.replace(/\\right/g, "");
+  m = m.replace(/\\\|/g, "||");
+  m = m.replace(/\\circ/g, "\u00B0");
+  m = m.replace(/\\times/g, "&times;");
+  m = m.replace(/\\cdot/g, "&middot;");
+  m = m.replace(/\\div/g, "&divide;");
+  m = m.replace(/\\%/g, "%");
+  m = m.replace(/\\le/g, "&le;");
+  m = m.replace(/\\ge/g, "&ge;");
+  m = m.replace(/\\ne/g, "&ne;");
+  m = m.replace(/\\cup/g, "&cup;");
+  m = m.replace(/\\cap/g, "&cap;");
+  m = m.replace(/\\infty/g, "&infin;");
+  m = m.replace(/\\mathbb\{R\}/g, "&#8477;");
+  m = m.replace(/\\mathbb\{N\}/g, "&#8469;");
+  m = m.replace(/\\mathbb\{Z\}/g, "&#8484;");
+  m = m.replace(/\\in /g, "&#8712; ");
+  m = m.replace(/\\approx/g, "&asymp;");
+  m = m.replace(/\\cdots/g, "&hellip;");
+  // lettres grecques
+  m = m.replace(/\\Delta/g, "&Delta;");
+  m = m.replace(/\\alpha/g, "&alpha;");
+  m = m.replace(/\\beta/g, "&beta;");
+  m = m.replace(/\\pi/g, "&pi;");
+  // text{...}
+  m = m.replace(/\\text\{([^{}]*)\}/g, "$1");
+  // espaces LaTeX
+  m = m.replace(/\\,/g, " ").replace(/\\;/g, " ").replace(/\\ /g, " ");
+  // nettoyage
+  m = m.replace(/\\Rightarrow/g, "&rArr;");
+  return m;
+}
+
+// ============================================================
+// REPONSE COURTE : comparaison tolerant de la reponse de l eleve
+// ============================================================
+function escHtml(s) {
+  return ("" + s).split("&").join("&amp;").split("<").join("&lt;").split(">").join("&gt;");
+}
+function escAttr(s) {
+  return escHtml(s).split("\"").join("&quot;");
+}
+function stripAccents(s) {
+  var t = ("" + s).toLowerCase();
+  var from = "\u00e0\u00e2\u00e4\u00e9\u00e8\u00ea\u00eb\u00ee\u00ef\u00f4\u00f6\u00f9\u00fb\u00fc\u00ff\u00e7";
+  var to = "aaeeeeeiioouuuyc";
+  var out = "";
+  for (var i = 0; i < t.length; i++) {
+    if (t.charAt(i) === "\u0153") { out += "oe"; continue; }
+    var k = from.indexOf(t.charAt(i));
+    out += k >= 0 ? to.charAt(k) : t.charAt(i);
+  }
+  return out;
+}
+// Forme canonique : minuscule, sans accents, LaTeX et symboles unifies,
+// separateurs ("et"/"ou"/";") verses en "&", espaces et parentheses supprimes.
+function ansCanonical(s) {
+  var t = stripAccents(s);
+  t = t.split("\u00a0").join(" ");
+  t = t.split("\u00d7").join("*").split("\u00b7").join("*");
+  t = t.split("\u2212").join("-");
+  t = t.split("\u2264").join("<=").split("\u2265").join(">=").split("\u2260").join("!=");
+  t = t.split("\u221a").join("rac");
+  t = t.split("\u03c0").join("pi");
+  t = t.split("\u221e").join("inf");
+  t = t.split("\u222a").join("u");
+  t = t.split("\u2229").join("n");
+  t = t.split("\u00b0").join("");
+  t = t.split("\u20ac").join("eur");
+  t = t.split("\u00b2").join("^2").split("\u00b3").join("^3");
+  t = t.split("$").join("");
+  t = t.split("\\left").join("").split("\\right").join("");
+  t = t.replace(/\\dfrac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2");
+  t = t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2");
+  t = t.replace(/\\sqrt\{([^{}]*)\}/g, "rac($1)");
+  t = t.replace(/\\text\{([^{}]*)\}/g, "$1");
+  t = t.replace(/\\times/g, "*").replace(/\\cdot/g, "*");
+  t = t.replace(/\\le/g, "<=").replace(/\\ge/g, ">=").replace(/\\ne/g, "!=");
+  t = t.replace(/\\cup/g, "u").replace(/\\cap/g, "n");
+  t = t.replace(/\\infty/g, "inf");
+  t = t.replace(/\\pi/g, "pi");
+  t = t.replace(/\^\{\\circ\}/g, "");
+  t = t.replace(/\\circ/g, "");
+  t = t.replace(/\\%/g, "%");
+  t = t.replace(/\\overline\{([^{}]*)\}/g, "non($1)");
+  t = t.replace(/\\mathbb\{R\}/g, "r").replace(/\\mathbb\{N\}/g, "n").replace(/\\mathbb\{Z\}/g, "z");
+  t = t.replace(/\\,/g, " ").replace(/\\;/g, " ").replace(/\\ /g, " ");
+  t = t.replace(/\\([a-zA-Z]+)/g, "$1");
+  t = t.replace(/\^\{([^{}]*)\}/g, "^$1");
+  t = t.replace(/_\{([^{}]*)\}/g, "_$1");
+  t = t.split("racine").join("rac").split("sqrt").join("rac");
+  t = t.replace(/\binter\b/g, "n").replace(/\bunion\b/g, "u");
+  t = t.replace(/\bet\b/g, "&").replace(/\bou\b/g, "&");
+  t = t.split(";").join("&");
+  t = t.split(" ").join("").split("\t").join("");
+  t = t.split("(").join("").split(")").join("");
+  return t;
+}
+// Noyau : sans prefixe "x =" / "y =" / "f(x) =", sans "+" initial, sans unites finales.
+var ANS_UNITS = ["km/h", "m/s", "cm^2", "mm^2", "dm^2", "m^2", "km^2", "cm^3", "mm^3", "dm^3", "m^3", "km^3", "cm2", "m2", "km2", "cm3", "m3", "cm", "mm", "km", "dm", "m", "kg", "mg", "g", "ml", "cl", "dl", "mo", "go", "min", "h", "s", "eur", "%", "l"];
+function ansCore(s) {
+  var t = s.replace(/^\+/, "");
+  t = t.replace(/^[a-z]{1,3}=/, "");
+  t = t.replace(/&[a-z]{1,3}=/g, "&");
+  var stripped = true;
+  while (stripped) {
+    stripped = false;
+    for (var u = 0; u < ANS_UNITS.length; u++) {
+      if (t.length > ANS_UNITS[u].length && t.substring(t.length - ANS_UNITS[u].length) === ANS_UNITS[u]) {
+        t = t.substring(0, t.length - ANS_UNITS[u].length);
+        stripped = true;
+        break;
+      }
+    }
+  }
+  return t;
+}
+function ansNumEq(a, b) {
+  var ma = /^-?\d+(,\d+)?$/.exec(a), mb = /^-?\d+(,\d+)?$/.exec(b);
+  if (!ma || !mb) return false;
+  return parseFloat(a.replace(",", ".")) === parseFloat(b.replace(",", "."));
+}
+function ansFracEq(a, b) {
+  var ma = /^(-?\d+)\/(\d+)$/.exec(a), mb = /^(-?\d+)\/(\d+)$/.exec(b);
+  if (!ma || !mb) return false;
+  return parseInt(ma[1], 10) * parseInt(mb[2], 10) === parseInt(mb[1], 10) * parseInt(ma[2], 10);
+}
+// Reponse de l eleve correcte ? (comparaison canonique, puis variantes, puis valeurs)
+function sameAnswer(input, expected, alt) {
+  var inp = ansCanonical(input == null ? "" : input);
+  if (!inp) return false;
+  var exp = ansCanonical(expected == null ? "" : expected);
+  if (inp === exp) return true;
+  if (alt) {
+    for (var i = 0; i < alt.length; i++) {
+      var a = ansCanonical(alt[i]);
+      if (a && (inp === a || ansCore(inp) === ansCore(a))) return true;
+    }
+  }
+  var ci = ansCore(inp), ce = ansCore(exp);
+  if (ci === ce) return true;
+  if (ansNumEq(ci, ce) || ansFracEq(ci, ce)) return true;
+  // ensembles a deux elements sans crochets : l ordre ne compte pas ("5 et -3")
+  if (ci.indexOf("&") >= 0 && ce.indexOf("&") >= 0 && ci.indexOf("[") < 0 && ci.indexOf("]") < 0 && ce.indexOf("[") < 0 && ce.indexOf("]") < 0) {
+    var pi2 = ci.split("&"), pe2 = ce.split("&");
+    if (pi2.length === pe2.length && pi2.length <= 3) {
+      pi2.sort(); pe2.sort();
+      if (pi2.join("&") === pe2.join("&")) return true;
+    }
+  }
+  return false;
+}
+
+// ============================================================
+// ETAT & UI
+// ============================================================
+var state = {
+  niveau: "2nde",
+  mode: "qcm",
+  count: 6,
+  chapters: [],
+  chapSubtypes: {},
+  expandedChaps: {},
+  expandedFams: {},
+  course: null,
+  seed: 20260704,
+  questions: [],
+  answers: [],
+  revealed: false
+};
+
+var CAT = buildCatalog();
+
+function $(id) { return document.getElementById(id); }
+var LETTERS = ["A", "B", "C", "D"];
+
+function chapterCount(chap) {
+  var okm = state.mode === "open" ? openOkMap() : null;
+  var n = 0;
+  for (var q = 0; q < chap.themes.length; q++) {
+    var arr = CAT[state.niveau][chap.themes[q]] || [];
+    for (var i = 0; i < arr.length; i++) { if (!okm || okm[arr[i]]) n++; }
+  }
+  return n;
+}
+
+function subtypesForChapter(chap) {
+  var seen = {}, out = [];
+  var sm = subtypeMap();
+  var okm = state.mode === "open" ? openOkMap() : null;
+  for (var q = 0; q < chap.themes.length; q++) {
+    var arr = CAT[state.niveau][chap.themes[q]] || [];
+    for (var i = 0; i < arr.length; i++) {
+      if (okm && !okm[arr[i]]) continue;
+      var subs = sm[arr[i]];
+      for (var s in subs) {
+        if (subs.hasOwnProperty(s) && !seen[s]) { seen[s] = 1; out.push(s); }
+      }
+    }
+  }
+  return out;
+}
+function familiesForChapter(chap) {
+  var avail = {}, avList = subtypesForChapter(chap);
+  for (var i = 0; i < avList.length; i++) avail[avList[i]] = 1;
+  var fams = [], seen = {};
+  for (var q = 0; q < chap.themes.length; q++) {
+    var fs = subtypeFamilies(chap.themes[q]) || [];
+    for (var j = 0; j < fs.length; j++) {
+      var subs = [];
+      for (var k = 0; k < fs[j][1].length; k++) { if (avail[fs[j][1][k]]) subs.push(fs[j][1][k]); }
+      if (subs.length === 0) continue;
+      fams.push({ f: fs[j][0], subs: subs });
+      for (var k2 = 0; k2 < subs.length; k2++) seen[subs[k2]] = 1;
+    }
+  }
+  var rest = [];
+  for (var i2 = 0; i2 < avList.length; i2++) { if (!seen[avList[i2]]) rest.push(avList[i2]); }
+  if (rest.length) fams.push({ f: "Autres", subs: rest });
+  return fams;
+}
+function toggleFam(titre, fam) {
+  var chaps = chaptersForLevel(state.niveau);
+  var subs = null;
+  for (var c = 0; c < chaps.length && !subs; c++) {
+    if (chaps[c].titre !== titre) continue;
+    var fams = familiesForChapter(chaps[c]);
+    for (var f2 = 0; f2 < fams.length; f2++) { if (fams[f2].f === fam) { subs = fams[f2].subs; break; } }
+  }
+  if (!subs) return;
+  var sel = false;
+  for (var i = 0; i < state.chapters.length; i++) { if (state.chapters[i] === titre) { sel = true; break; } }
+  if (!sel) state.chapters.push(titre);
+  var m = state.chapSubtypes[titre];
+  if (!m) m = state.chapSubtypes[titre] = {};
+  var all = true;
+  for (var j = 0; j < subs.length; j++) { if (!m[subs[j]]) { all = false; break; } }
+  for (var k = 0; k < subs.length; k++) { if (all) delete m[subs[k]]; else m[subs[k]] = 1; }
+  renderChapters();
+  updateThemeCount();
+}
+function toggleFamExpand(titre, fam) {
+  var key = titre + "|" + fam;
+  if (state.expandedFams[key]) delete state.expandedFams[key];
+  else state.expandedFams[key] = 1;
+  renderChapters();
+}
+
+function toggleExpand(titre) {
+  if (state.expandedChaps[titre]) delete state.expandedChaps[titre];
+  else state.expandedChaps[titre] = 1;
+  renderChapters();
+}
+function toggleSubtype(titre, sub) {
+  var sel = false;
+  for (var i = 0; i < state.chapters.length; i++) { if (state.chapters[i] === titre) { sel = true; break; } }
+  if (!sel) state.chapters.push(titre);
+  if (!state.chapSubtypes[titre]) state.chapSubtypes[titre] = {};
+  var m = state.chapSubtypes[titre];
+  if (m[sub]) delete m[sub];
+  else m[sub] = 1;
+  renderChapters();
+  updateThemeCount();
+}
+function renderChapters() {
+  var grid = $("themeGrid");
+  var niv = state.niveau;
+  var chaps = chaptersForLevel(niv);
+  grid.innerHTML = "";
+  for (var c = 0; c < chaps.length; c++) {
+    (function (chap) {
+      var div = document.createElement("div");
+      var active = false;
+      for (var s = 0; s < state.chapters.length; s++) { if (state.chapters[s] === chap.titre) { active = true; break; } }
+      div.className = "chip chap" + (active ? " active" : "");
+      var mm = chap.titre.match(/^(\d+)\.\s*(.*)$/);
+      var label = mm ? mm[2] : chap.titre;
+      div.title = fr(chap.titre);
+      var open = !!state.expandedChaps[chap.titre];
+      var html = (mm ? "<span class='chnum'>" + mm[1] + "</span>" : "") +
+        "<span class='chtxt'>" + fr(label) + " <span class='cnt'>(" + chapterCount(chap) + ")</span></span>" +
+        "<button class='chx' data-act='x' title='Choisir des types de questions'>" + (open ? "&#9652;" : "&#9662;") + "</button>";
+      if (open) {
+        var fams = familiesForChapter(chap);
+        var selMap = state.chapSubtypes[chap.titre] || {};
+        html += "<div class='subrow'>";
+        for (var fi = 0; fi < fams.length; fi++) {
+          var fam = fams[fi];
+          var allSel = true;
+          for (var fs = 0; fs < fam.subs.length; fs++) { if (!selMap[fam.subs[fs]]) { allSel = false; break; } }
+          var famOpen = !!state.expandedFams[chap.titre + "|" + fam.f];
+          html += "<div class='famblk'>";
+          html += "<span class='famchip" + (allSel ? " sel" : "") + "' data-fam='" + fam.f + "'>" + fr(fam.f) + " <button class='famx' data-famx='" + fam.f + "'>" + (famOpen ? "&#9652;" : "&#9662;") + "</button></span>";
+          if (famOpen) {
+            for (var fs2 = 0; fs2 < fam.subs.length; fs2++) {
+              html += "<span class='subchip" + (selMap[fam.subs[fs2]] ? " sel" : "") + "' data-sub='" + fam.subs[fs2] + "'>" + fr(fam.subs[fs2]) + "</span>";
+            }
+          }
+          html += "</div>";
+        }
+        html += "</div>";
+      }
+      div.innerHTML = html;
+      div.onclick = function (e) {
+        if (e && e.target && e.target.getAttribute) {
+          var act = e.target.getAttribute("data-act");
+          var sub = e.target.getAttribute("data-sub");
+          var famx = e.target.getAttribute("data-famx");
+          var fam = e.target.getAttribute("data-fam");
+          if (act === "x") { toggleExpand(chap.titre); return; }
+          if (famx) { toggleFamExpand(chap.titre, famx); return; }
+          if (fam) { toggleFam(chap.titre, fam); return; }
+          if (sub) { toggleSubtype(chap.titre, sub); return; }
+          if ((e.target.className || "").indexOf("subrow") >= 0) return;
+        }
+        var idx = -1;
+        for (var s2 = 0; s2 < state.chapters.length; s2++) { if (state.chapters[s2] === chap.titre) { idx = s2; break; } }
+        if (idx >= 0) { state.chapters.splice(idx, 1); delete state.chapSubtypes[chap.titre]; }
+        else state.chapters.push(chap.titre);
+        renderChapters();
+        updateThemeCount();
+      };
+      grid.appendChild(div);
+    })(chaps[c]);
+  }
+  updateThemeCount();
+}
+function updateThemeCount() {
+  var n = state.chapters.length;
+  $("themeCount").textContent = n ? "( " + n + " sélectionné" + (n > 1 ? "s" : "") + " )" : "(aucun = mélange varié)";
+}
+
+function doGenerate(newSeed) {
+  if (state.course) { stopCourseTimer(); state.course = null; }
+  if (newSeed) state.seed = newSeed;
+  else state.seed = parseInt($("seed").value, 10) || Math.floor(Math.random() * 1e9);
+  $("seed").value = state.seed;
+  var subSel = null, nSub = 0;
+  for (var ci = 0; ci < state.chapters.length; ci++) {
+    var mS = state.chapSubtypes[state.chapters[ci]];
+    if (mS) { for (var sS in mS) { if (mS.hasOwnProperty(sS) && mS[sS]) { if (!subSel) subSel = {}; subSel[sS] = 1; nSub++; } } }
+  }
+  state.questions = genSession(state.niveau, themesForChapters(state.niveau, state.chapters), state.seed, nSub ? subSel : undefined, state.mode === "open" ? "open" : "qcm", state.count);
+  state.answers = [];
+  for (var i = 0; i < state.questions.length; i++) state.answers.push(state.mode === "open" ? "" : -1);
+  state.revealed = false;
+  $("quizPanel").style.display = (state.questions.length > 0) ? "" : "none";
+  renderBilan();
+  renderQuiz();
+  if (state.questions.length === 0) {
+    alert("Aucune question générée. Essayez d'autres chapitres.");
+    return;
+  }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderQuiz() {
+  var grid = $("quizGrid"); grid.className = "grid6" + ((state.questions.length === 2 || state.questions.length === 4) ? " g2" : "");
+  grid.innerHTML = "";
+  if (state.questions.length === 0) { updateLiveScore(); return; }
+  var all = "";
+  for (var i = 0; i < state.questions.length; i++) {
+    var q = state.questions[i];
+    var html = "";
+    html += "<div class='qnum'>" + (i + 1) + "</div>";
+    // le sous-type indique la methode : on ne l affiche qu a la correction
+    var meta = state.revealed ? fr(q.theme) + " - " + fr(q.subtype) : fr(q.theme);
+    html += "<div class='qtheme'>" + meta + "</div>";
+    html += "<div class='qstmt'>" + renderMath(q.statement) + "</div>";
+    if (state.mode === "open") {
+      if (state.revealed) {
+        var okO = sameAnswer(state.answers[i], q.answer, q.answerAlt);
+        html += "<div class='ans-given " + (okO ? "aok" : "ako") + "'>Votre réponse : " + (("" + state.answers[i]) === "" ? "<i>(sans réponse)</i>" : escHtml(state.answers[i])) + "</div>";
+        html += "<div class='corr-box'>";
+        html += "<b>" + (okO ? "<span class='ok'>Correct</span>" : "<span class='ko'>Réponse fausse</span>") + "</b><br>";
+        html += "Réponse attendue : <b>" + renderMath(q.answer) + "</b><br>";
+        html += renderMath(q.correction);
+        html += "</div>";
+      } else {
+        html += "<div class='answ'><input type='text' class='ans-in' aria-label='Réponse à la question " + (i + 1) + "' data-q='" + i + "' value=\"" + escAttr(state.answers[i]) + "\" placeholder='Réponse…' autocomplete='off' maxlength='80'></div>";
+      }
+    } else {
+      html += "<div class='opts'>";
+      for (var oi = 0; oi < q.options.length; oi++) {
+        var cls = "opt";
+        if (state.revealed) {
+          cls += " locked";
+          if (oi === q.correctIndex) cls += " correct";
+          else if (oi === state.answers[i]) cls += " wrong";
+        } else if (state.answers[i] === oi) {
+          cls += " sel";
+        }
+        html += "<div class='" + cls + "' tabindex='0' role='button' data-q='" + i + "' data-o='" + oi + "'><span class='ltr'>" + LETTERS[oi] + "</span><span>" + renderMath(q.options[oi]) + "</span></div>";
+      }
+      html += "</div>";
+      if (state.revealed) {
+        var ok = state.answers[i] === q.correctIndex;
+        html += "<div class='corr-box'>";
+        html += "<b>" + (ok ? "<span class='ok'>Correct</span>" : "<span class='ko'>Réponse fausse</span>") + "</b><br>";
+        html += "Bonne réponse : <b>" + LETTERS[q.correctIndex] + "</b> - " + renderMath(q.options[q.correctIndex]) + "<br>";
+        html += renderMath(q.correction);
+        html += "</div>";
+      }
+    }
+    all += "<div class='qcard'>" + html + "</div>";
+  }
+  grid.innerHTML = all;
+  // attach handlers
+  var opts = grid.getElementsByClassName("opt");
+  for (var k = 0; k < opts.length; k++) {
+    opts[k].onclick = function (e) {
+      if (state.revealed) return;
+      var qi = parseInt(this.getAttribute("data-q"), 10);
+      var oi = parseInt(this.getAttribute("data-o"), 10);
+      state.answers[qi] = (state.answers[qi] === oi) ? -1 : oi;
+      renderQuiz();
+    };
+    opts[k].onkeydown = function (ev) {
+      if (state.revealed) return;
+      var kk = ev ? (ev.keyCode || (ev.key ? ev.key.charCodeAt(0) : 0)) : 0;
+      if (kk === 13 || kk === 32 || (ev && ev.key === "Enter") || (ev && ev.key === " ")) { this.onclick(ev); if (ev.preventDefault) ev.preventDefault(); }
+    };
+  }
+  var ins = grid.getElementsByClassName("ans-in");
+  for (var k2 = 0; k2 < ins.length; k2++) {
+    ins[k2].oninput = function () {
+      if (state.revealed) return;
+      var qi = parseInt(this.getAttribute("data-q"), 10);
+      state.answers[qi] = this.value;
+      updateLiveScore();
+      updateProgBar();
+    };
+  }
+  updateLiveScore();
+  updateProgBar();
+}
+
+function updateLiveScore() {
+  if (state.revealed) {
+    $("liveScore").textContent = "Score : " + sessionScore() + " / " + state.questions.length;
+  } else if (state.mode === "open") {
+    var doneO = 0;
+    for (var j2 = 0; j2 < state.answers.length; j2++) if (ansTrim(state.answers[j2]) !== "") doneO++;
+    $("liveScore").textContent = doneO + " / " + state.questions.length + " répondu" + (doneO > 1 ? "s" : "");
+  } else {
+    var done = 0;
+    for (var j = 0; j < state.answers.length; j++) if (state.answers[j] >= 0) done++;
+    $("liveScore").textContent = done + " / " + state.questions.length + " répondu" + (done > 1 ? "s" : "");
+  }
+}
+function ansTrim(s) {
+  return ("" + (s == null ? "" : s)).replace(/^\s+/, "").replace(/\s+$/, "");
+}
+
+function updateProgBar() {
+  var total = state.questions.length || 1;
+  var done;
+  if (state.revealed) done = total;
+  else if (state.mode === "open") { done = 0; for (var i2 = 0; i2 < state.answers.length; i2++) if (ansTrim(state.answers[i2]) !== "") done++; }
+  else { done = 0; for (var i = 0; i < state.answers.length; i++) if (state.answers[i] >= 0) done++; }
+  $("progBar").style.width = (done / total * 100) + "%";
+}
+
+function reveal() {
+  stopCourseTimer();
+  state.revealed = true;
+  renderQuiz();
+  renderBilan();
+}
+
+// ============================================================
+// ZOOM / VIDEOPROJECTION
+// ============================================================
+var zoomMode = "questions"; // "questions" | "correction"
+
+// plein ecran natif (API Fullscreen, avec prefixes vendeurs)
+function goFullscreen() {
+  try {
+    var el = document.documentElement;
+    var p = null;
+    if (el.requestFullscreen) p = el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) p = el.webkitRequestFullscreen();
+    else if (el.msRequestFullscreen) p = el.msRequestFullscreen();
+    if (p && p["catch"]) p["catch"](function () {});
+  } catch (e) {}
+}
+function exitFullscreen() {
+  try {
+    if (document.exitFullscreen && document.fullscreenElement) document.exitFullscreen();
+    else if (document.webkitExitFullscreen && document.webkitFullscreenElement) document.webkitExitFullscreen();
+    else if (document.msExitFullscreen && document.msFullscreenElement) document.msExitFullscreen();
+  } catch (e) {}
+}
+function openZoom(i) {
+  zoomMode = "questions";
+  goFullscreen();
+  $("overlay").classList.add("show");
+  renderZoom();
+}
+function closeZoom() {
+  $("overlay").classList.remove("show");
+  exitFullscreen();
+}
+
+function renderZoom() {
+  if (state.questions.length === 0) return; var nZ = state.questions.length; $("ovGrid").className = "ovgrid" + (nZ === 2 ? " g2" : (nZ === 3 ? " g3" : (nZ === 4 ? " g4" : "")));
+  var corr = zoomMode === "correction";
+  $("ovInfo").textContent = corr
+    ? "Vidéoprojection — Correction (" + (state.mode === "open" ? "réponses attendues" : "bonnes réponses") + ")"
+    : "Vidéoprojection — Les " + state.questions.length + " questions";
+  $("ovToggle").textContent = corr ? "Voir les questions" : "Voir la correction";
+  var html = "";
+  for (var i = 0; i < state.questions.length; i++) {
+    var q = state.questions[i];
+    html += "<div class='ovcard'>";
+    html += "<div class='ovnum'>Question " + (i + 1) + "</div>";
+    html += "<div class='ovq'>" + renderMath(q.statement) + "</div>";
+    if (state.mode === "open") {
+      if (corr) {
+        html += "<div class='ovgood'><span class='ltr'>Réponse :</span><span>" + renderMath(q.answer) + "</span></div>";
+        html += "<div class='ovcorr'>" + renderMath(q.correction) + "</div>";
+      } else {
+        html += "<div class='ovblank'></div>";
+      }
+    } else if (corr) {
+      html += "<div class='ovgood'><span class='ltr'>" + LETTERS[q.correctIndex] + ")</span><span>" + renderMath(q.options[q.correctIndex]) + "</span></div>";
+      html += "<div class='ovcorr'>" + renderMath(q.correction) + "</div>";
+    } else {
+      for (var oi = 0; oi < q.options.length; oi++) {
+        html += "<div class='ovopt'><span class='ltr'>" + LETTERS[oi] + ")</span><span>" + renderMath(q.options[oi]) + "</span></div>";
+      }
+    }
+    html += "</div>";
+  }
+  $("ovGrid").innerHTML = html;
+}
+
+// ============================================================
+// EXPORT IMAGE PNG (cahier de textes)
+// ============================================================
+var EXP_W = 1240;
+
+var EXP_CSS = ""
+  + ".exp-root{box-sizing:border-box;font-family:'Segoe UI',Arial,sans-serif;background:#ffffff;color:#111827;padding:26px;}"
+  + ".exp-head{border-bottom:2px solid #111827;padding-bottom:10px;margin-bottom:16px;}"
+  + ".exp-title{font-size:24px;font-weight:700;}"
+  + ".exp-sub{font-size:14px;color:#4b5563;margin-top:3px;}"
+  + ".exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}"
+  + ".exp-q{border:1px solid #9ca3af;border-radius:8px;padding:12px 14px;}"
+  + ".exp-qh{font-size:11px;color:#6b7280;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px;}"
+  + ".exp-qs{font-size:16px;font-weight:600;margin-bottom:7px;}"
+  + ".exp-opt{font-size:14px;padding:2px 0;}"
+  + ".exp-opt.good{color:#047857;font-weight:700;}"
+  + ".exp-corr{font-size:12.5px;color:#1f2937;background:#eff6ff;border-left:3px solid #2563eb;padding:7px 9px;margin-top:8px;}"
+  + ".exp-score{font-size:17px;font-weight:700;margin-bottom:12px;}"
+  + ".exp-brow{border:1px solid #9ca3af;border-left:4px solid #9ca3af;border-radius:6px;padding:8px 12px;margin-bottom:8px;}"
+  + ".exp-brow.exp-bok{border-left-color:#047857;}"
+  + ".exp-brow.exp-bko{border-left-color:#b91c1c;}"
+  + ".exp-bq{font-size:15px;font-weight:600;margin-bottom:3px;}"
+  + ".exp-ba{font-size:14px;}"
+  + ".exp-ba b{color:#047857;}"
+  + ".exp-bc{font-size:12px;color:#374151;border-left:2px solid #2563eb;padding-left:8px;margin-top:4px;}"
+  + ".exp-ok{color:#047857;font-weight:700;}"
+  + ".exp-ko{color:#b91c1c;font-weight:700;}"
+  + ".exp-ans{font-size:14px;font-weight:700;color:#047857;margin:5px 0;}"
+  + ".math{font-family:'Cambria Math','Times New Roman',serif;font-style:italic;white-space:nowrap;}"
+  + ".frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.2;margin:0 .15em;}"
+  + ".frac .num{border-bottom:1.2px solid currentColor;padding:0 .25em;}"
+  + ".frac .den{padding:0 .25em;}"
+  + ".sqrt .rad{border-top:1.2px solid currentColor;padding:0 .15em;}"
+  + ".vec{display:inline-block;position:relative;}"
+  + ".vec:before{content:'\\2192';position:absolute;left:0;right:0;bottom:100%;text-align:center;font-style:normal;font-size:.9em;}"
+  + ".overline{text-decoration:overline;}";
+
+// XML (SVG foreignObject) ne connait que amp/lt/gt/quot/apos :
+// les autres entites nommees produites par mathToHtml deviennent des caracteres Unicode.
+function xmlEnt(s) {
+  var m = {
+    "times": "\u00D7", "divide": "\u00F7", "le": "\u2264", "ge": "\u2265", "ne": "\u2260",
+    "cup": "\u222A", "cap": "\u2229", "infin": "\u221E", "asymp": "\u2248", "radic": "\u221A", "hellip": "\u2026",
+    "Delta": "\u0394", "alpha": "\u03B1", "beta": "\u03B2", "pi": "\u03C0", "nbsp": "\u00A0",
+    "rArr": "\u21D2", "middot": "\u00B7"
+  };
+  return ("" + s).replace(/&(\w+);/g, function (all, name) {
+    if (m[name]) return m[name];
+    return all;
+  });
+}
+
+function buildExportInner(withCorr) {
+  var d = new Date();
+  var dateStr = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
+  var chapStr = state.chapters.length ? state.chapters.join(" ; ") : "Melange varie (tous chapitres)";
+  var h = "";
+  h += "<div class='exp-head'>";
+  h += "<div class='exp-title'>Automatismes - " + (state.niveau === "2nde" ? "Seconde" : "Première") + "</div>";
+  h += "<div class='exp-sub'>" + dateStr + " - graine " + state.seed + " - " + xmlEnt(fr(chapStr)) + "</div>";
+  h += "</div>";
+  h += "<div class='exp-grid'>";
+  for (var i = 0; i < state.questions.length; i++) {
+    var q = state.questions[i];
+    h += "<div class='exp-q'>";
+    h += "<div class='exp-qh'>Q" + (i + 1) + " - " + xmlEnt(fr(q.theme)) + " - " + xmlEnt(fr(q.subtype)) + "</div>";
+    h += "<div class='exp-qs'>" + xmlEnt(renderMath(q.statement)) + "</div>";
+    if (state.mode === "open") {
+      if (withCorr) {
+        h += "<div class='exp-ans'>Réponse : " + xmlEnt(renderMath(q.answer)) + "</div>";
+        h += "<div class='exp-corr'><b>Correction :</b> " + xmlEnt(renderMath(q.correction)) + "</div>";
+      }
+    } else {
+      for (var o = 0; o < q.options.length; o++) {
+        h += "<div class='exp-opt" + (withCorr && o === q.correctIndex ? " good" : "") + "'>" + LETTERS[o] + ") " + xmlEnt(renderMath(q.options[o])) + "</div>";
+      }
+      if (withCorr) {
+        h += "<div class='exp-corr'><b>Correction :</b> " + xmlEnt(renderMath(q.correction)) + "</div>";
+      }
+    }
+    h += "</div>";
+  }
+  h += "</div>";
+  return h;
+}
+
+function rasterizeAndDownload(inner, filename) {
+  // 1) mesure hors ecran (meme CSS, meme largeur)
+  var probe = document.createElement("div");
+  probe.style.cssText = "position:absolute;left:-99999px;top:0;width:" + EXP_W + "px;";
+  probe.innerHTML = "<style type='text/css'>" + EXP_CSS + "</style><div class='exp-root' style='width:100%'>" + inner + "</div>";
+  document.body.appendChild(probe);
+  var H = probe.scrollHeight;
+  document.body.removeChild(probe);
+  if (H < 200) H = 200;
+  H = Math.ceil(H) + 6;
+  // 2) SVG foreignObject -> image -> canvas -> PNG
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' width='" + EXP_W + "' height='" + H + "'>"
+    + "<foreignObject x='0' y='0' width='" + EXP_W + "' height='" + H + "'>"
+    + "<div xmlns='http://www.w3.org/1999/xhtml' class='exp-root' style='width:100%'>"
+    + "<style type='text/css'>" + EXP_CSS + "</style>" + inner
+    + "</div></foreignObject></svg>";
+  var url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  var img = new Image();
+  img.onload = function () {
+    try {
+      var cv = document.createElement("canvas");
+      cv.width = EXP_W * 2;
+      cv.height = H * 2;
+      var ctx = cv.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, cv.width, cv.height);
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      var a = document.createElement("a");
+      a.download = filename;
+      a.href = cv.toDataURL("image/png");
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } catch (err) {
+      alert("Export impossible : " + err.message);
+    }
+  };
+  img.onerror = function () {
+    alert("Export impossible dans ce navigateur. Utilisez Chrome ou Edge, ou faites une capture d'écran manuelle.");
+  };
+  img.src = url;
+}
+
+function exportPng() {
+  if (!state.questions.length) return;
+  rasterizeAndDownload(buildExportInner(true), "automatismes_" + state.niveau + "_" + state.seed + ".png");
+}
+
+// ============================================================
+// BILAN DE SEANCE (affichage + recuperation en ligne)
+// ============================================================
+function sessionScore() {
+  var sc = 0;
+  for (var i = 0; i < state.questions.length; i++) {
+    if (state.mode === "open") {
+      if (sameAnswer(state.answers[i], state.questions[i].answer, state.questions[i].answerAlt)) sc++;
+    } else if (state.answers[i] === state.questions[i].correctIndex) {
+      sc++;
+    }
+  }
+  return sc;
+}
+
+function renderBilan() {
+  var panel = $("bilanPanel");
+  if (!state.revealed || !state.questions.length) { panel.style.display = "none"; return; }
+  panel.style.display = "";
+  var sc = sessionScore();
+  $("bilanScore").textContent = "Score : " + sc + " / " + state.questions.length + " (" + Math.round(sc / state.questions.length * 100) + " %)";
+  var rows = "";
+  for (var i = 0; i < state.questions.length; i++) {
+    var q = state.questions[i];
+    var ok = state.mode === "open" ? sameAnswer(state.answers[i], q.answer, q.answerAlt) : (state.answers[i] === q.correctIndex);
+    rows += "<div class='bilan-row " + (ok ? "bok" : "bko") + "'>";
+    rows += "<div class='bilan-num'>" + (i + 1) + "</div>";
+    rows += "<div class='bilan-body'>";
+    rows += "<div class='bilan-q'>" + renderMath(q.statement) + " <span style='color:#94a3b8;font-size:.75rem'>(" + fr(q.theme) + ")</span></div>";
+    if (state.mode === "open") {
+      rows += "<div class='bilan-a'>Réponse attendue : <b>" + renderMath(q.answer) + "</b>";
+      if (ansTrim(state.answers[i]) === "") {
+        rows += " <span class='ko'>(sans réponse)</span>";
+      } else if (!ok) {
+        rows += " <span class='ko'>- votre réponse : " + escHtml(state.answers[i]) + "</span>";
+      }
+      rows += "</div>";
+    } else {
+      rows += "<div class='bilan-a'>Réponse : <b>" + LETTERS[q.correctIndex] + ") " + renderMath(q.options[q.correctIndex]) + "</b>";
+      if (state.answers[i] < 0) {
+        rows += " <span class='ko'>(sans réponse)</span>";
+      } else if (!ok) {
+        rows += " <span class='ko'>- votre réponse : " + LETTERS[state.answers[i]] + ") " + renderMath(q.options[state.answers[i]]) + "</span>";
+      }
+      rows += "</div>";
+    }
+    rows += "<div class='bilan-c'>" + renderMath(q.correction) + "</div>";
+    rows += "</div></div>";
+  }
+  $("bilanList").innerHTML = rows;
+}
+
+// LaTeX -> texte brut (pour le presse-papiers)
+function mathToText(m) {
+  var s = "" + m;
+  s = s.replace(/<svg[^>]*>[\s\S]*?<\/svg>/g, "[graphique]");
+  // tableaux HTML -> lignes texte ("cellule | cellule")
+  s = s.replace(/<t[dh][^>]*><\/t[dh]>/g, "");
+  s = s.replace(/<\/t[dh]>/g, " | ");
+  s = s.replace(/<t[dh][^>]*>/g, "");
+  s = s.replace(/<tr[^>]*>/g, "");
+  s = s.replace(/<\/tr>/g, "\n");
+  s = s.replace(/<\/?table[^>]*>/g, "");
+  s = s.replace(/ \| \n/g, "\n");
+  s = s.split("$").join("");
+  s = s.replace(/\\left/g, "").replace(/\\right/g, "");
+  s = s.replace(/\\dfrac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2");
+  s = s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2");
+  s = s.replace(/\\sqrt\{([^{}]*)\}/g, "rac($1)");
+  s = s.replace(/\\vec\{([^{}]*)\}/g, "vecteur $1");
+  s = s.replace(/\\overline\{([^{}]*)\}/g, "non($1)");
+  s = s.replace(/\\text\{([^{}]*)\}/g, "$1");
+  s = s.replace(/\\times/g, "\u00D7");
+  s = s.replace(/\\cdot/g, "\u00B7");
+  s = s.replace(/\\div/g, "\u00F7");
+  s = s.replace(/\\le/g, "\u2264");
+  s = s.replace(/\\ge/g, "\u2265");
+  s = s.replace(/\\ne/g, "\u2260");
+  s = s.replace(/\\cup/g, "\u222A");
+  s = s.replace(/\\infty/g, "\u221E");
+  s = s.replace(/\\mathbb\{R\}/g, "R");
+  s = s.replace(/\\mathbb\{N\}/g, "N");
+  s = s.replace(/\\mathbb\{Z\}/g, "Z");
+  s = s.replace(/\\in /g, "\u2208 ");
+  s = s.replace(/\\cap/g, "\u2229");
+  s = s.replace(/\\approx/g, "\u2248");
+  s = s.replace(/\\cdots/g, "...");
+  s = s.replace(/\\Delta/g, "\u0394");
+  s = s.replace(/\\alpha/g, "\u03B1");
+  s = s.replace(/\\beta/g, "\u03B2");
+  s = s.replace(/\\pi/g, "\u03C0");
+  s = s.replace(/\\circ/g, "\u00B0");
+  s = s.replace(/\\Rightarrow/g, "=>");
+  s = s.replace(/\\\|/g, "||");
+  s = s.replace(/\\(\w+)/g, "$1");
+  s = s.replace(/\^\{([^{}]*)\}/g, "^$1");
+  s = s.replace(/_\{([^{}]*)\}/g, "_$1");
+  return fr(s);
+}
+
+function bilanDate() {
+  var d = new Date();
+  return d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
+}
+
+function bilanChapStr() {
+  return state.chapters.length ? state.chapters.join(" ; ") : "Melange varie (tous chapitres)";
+}
+
+function buildBilanText() {
+  var sc = sessionScore();
+  var L = [];
+  L.push("AUTOMATISMES - " + (state.niveau === "2nde" ? "SECONDE" : "PREMIERE") + " - " + bilanDate() + " - graine " + state.seed);
+  L.push("Chapitres : " + bilanChapStr());
+  L.push("Score : " + sc + " / " + state.questions.length);
+  L.push("");
+  for (var j = 0; j < state.questions.length; j++) {
+    var q = state.questions[j];
+    var ok = state.mode === "open" ? sameAnswer(state.answers[j], q.answer, q.answerAlt) : (state.answers[j] === q.correctIndex);
+    L.push("Q" + (j + 1) + " (" + fr(q.theme) + ") : " + mathToText(q.statement));
+    var line;
+    if (state.mode === "open") {
+      line = "   Reponse attendue : " + mathToText(q.answer);
+      if (ansTrim(state.answers[j]) === "") line += "   [sans reponse]";
+      else if (!ok) line += "   [faux - votre réponse : " + state.answers[j] + "]";
+      else line += "   [juste]";
+    } else {
+      line = "   Reponse : " + LETTERS[q.correctIndex] + ") " + mathToText(q.options[q.correctIndex]);
+      if (state.answers[j] < 0) line += "   [sans reponse]";
+      else if (!ok) line += "   [faux - votre réponse : " + LETTERS[state.answers[j]] + ") " + mathToText(q.options[state.answers[j]]) + "]";
+      else line += "   [juste]";
+    }
+    L.push(line);
+  }
+  return fr(L.join("\n"));
+}
+
+function copyBilan() {
+  if (!state.questions.length) return;
+  var txt = buildBilanText();
+  var ta = document.createElement("textarea");
+  ta.value = txt;
+  ta.style.cssText = "position:fixed;left:-9999px;top:0;width:800px;height:400px;";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  var ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  alert(ok ? "Bilan copie dans le presse-papiers : collez-le dans votre cahier de textes." : "Copie impossible dans ce navigateur : utilisez l'export PNG.");
+}
+
+function buildBilanInner() {
+  var sc = sessionScore();
+  var h = "";
+  h += "<div class='exp-head'>";
+  h += "<div class='exp-title'>Bilan - Automatismes " + (state.niveau === "2nde" ? "Seconde" : "Première") + "</div>";
+  h += "<div class='exp-sub'>" + bilanDate() + " - graine " + state.seed + " - " + xmlEnt(fr(bilanChapStr())) + "</div>";
+  h += "</div>";
+  h += "<div class='exp-score'>Score : " + sc + " / " + state.questions.length + "</div>";
+  for (var i = 0; i < state.questions.length; i++) {
+    var q = state.questions[i];
+    var ok = state.mode === "open" ? sameAnswer(state.answers[i], q.answer, q.answerAlt) : (state.answers[i] === q.correctIndex);
+    h += "<div class='exp-brow" + (ok ? " exp-bok" : " exp-bko") + "'>";
+    h += "<div class='exp-bq'>Q" + (i + 1) + " - " + xmlEnt(fr(q.theme)) + " : " + xmlEnt(renderMath(q.statement)) + "</div>";
+    if (state.mode === "open") {
+      h += "<div class='exp-ba'>Réponse attendue : <b>" + xmlEnt(renderMath(q.answer)) + "</b>";
+      if (ansTrim(state.answers[i]) === "") {
+        h += " <span class='exp-ko'>(sans réponse)</span>";
+      } else if (!ok) {
+        h += " <span class='exp-ko'>- votre réponse : " + xmlEnt(escHtml(state.answers[i])) + "</span>";
+      } else {
+        h += " <span class='exp-ok'>(juste)</span>";
+      }
+      h += "</div>";
+    } else {
+      h += "<div class='exp-ba'>Réponse : <b>" + LETTERS[q.correctIndex] + ") " + xmlEnt(renderMath(q.options[q.correctIndex])) + "</b>";
+      if (state.answers[i] < 0) {
+        h += " <span class='exp-ko'>(sans réponse)</span>";
+      } else if (!ok) {
+        h += " <span class='exp-ko'>- votre réponse : " + LETTERS[state.answers[i]] + ") " + xmlEnt(renderMath(q.options[state.answers[i]])) + "</span>";
+      } else {
+        h += " <span class='exp-ok'>(juste)</span>";
+      }
+      h += "</div>";
+    }
+    h += "<div class='exp-bc'>" + xmlEnt(renderMath(q.correction)) + "</div>";
+    h += "</div>";
+  }
+  return h;
+}
+
+function exportBilanPng() {
+  if (!state.questions.length) return;
+  rasterizeAndDownload(buildBilanInner(), "bilan_" + state.niveau + "_" + state.seed + ".png");
+}
+
+// ============================================================
+// EVENTS
+// ============================================================
+$("niveau").addEventListener("change", function (e) {
+  state.niveau = e.target.value;
+  // filtrer chapitres invalides (le chapitrage differe selon le niveau)
+  var chs = chaptersForLevel(state.niveau);
+  var valid = {};
+  for (var i = 0; i < chs.length; i++) valid[chs[i].titre] = true;
+  var keep = [];
+  for (var j = 0; j < state.chapters.length; j++) {
+    if (valid[state.chapters[j]]) keep.push(state.chapters[j]);
+  }
+  state.chapters = keep;
+  renderChapters();
+});
+
+function stopCourseTimer() {
+  if (state.course && state.course.timerId !== null) { clearInterval(state.course.timerId); state.course.timerId = null; }
+  $("courseChrono").style.display = "none";
+}
+function courseTick() {
+  if (!state.course) return;
+  var left = state.course.endsAt - new Date().getTime();
+  if (left <= 0) { stopCourseTimer(); reveal(); return; }
+  var s = Math.floor(left / 1000);
+  $("courseChrono").textContent = "Course : " + Math.floor(s / 60) + " min " + (s % 60 < 10 ? "0" : "") + (s % 60) + " s";
+}
+function doCourse() {
+  state.mode = "open";
+  $("propMode").checked = false;
+  updateModeHint();
+  state.seed = Math.floor(Math.random() * 1e9);
+  $("seed").value = state.seed;
+  state.questions = genCourse(state.niveau, state.seed, 10);
+  state.answers = [];
+  for (var i = 0; i < state.questions.length; i++) state.answers.push("");
+  state.revealed = false;
+  state.course = { endsAt: new Date().getTime() + 180000, timerId: null };
+  $("quizPanel").style.display = (state.questions.length > 0) ? "" : "none";
+  renderBilan();
+  renderQuiz();
+  if (state.questions.length === 0) { alert("Aucune question genere pour la course."); state.course = null; stopCourseTimer(); return; }
+  $("courseChrono").style.display = "";
+  state.course.timerId = setInterval(courseTick, 1000);
+  courseTick();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("courseBtn").addEventListener("click", function () { doCourse(); });
+
+$("propMode").addEventListener("change", function (e) {
+  state.mode = e.target.checked ? "qcm" : "open";
+  updateModeHint();
+  renderChapters();
+});
+
+$("qCount").addEventListener("change", function (e) {
+  state.count = parseInt(e.target.value, 10) || 6;
+  updateGenerateLabel();
+});
+
+function updateGenerateLabel() {
+  $("generateBtn").textContent = "G\u00e9n\u00e9rer " + state.count + " questions";
+}
+
+
+function updateModeHint() {
+  $("modeHint").textContent = state.mode === "open"
+    ? "Mode réponse courte : aucune proposition, l'élève rédige sa réponse ; la correction affiche la réponse attendue."
+    : "Mode propositions : chaque question offre 4 réponses à choisir.";
+}
+
+$("todaySeed").addEventListener("click", function () {
+  var d = new Date();
+  var s = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+  $("seed").value = s;
+  doGenerate(false);
+});
+
+$("generateBtn").addEventListener("click", function () { doGenerate(false); });
+
+function doRefresh() {
+  state.seed = Math.floor(Math.random() * 1e9);
+  doGenerate(true);
+}
+
+$("rerollBtn").addEventListener("click", function () { doRefresh(); });
+
+$("refreshBtn").addEventListener("click", function () { doRefresh(); });
+
+$("allThemesBtn").addEventListener("click", function () {
+  var chs = chaptersForLevel(state.niveau);
+  var all = [];
+  for (var i = 0; i < chs.length; i++) all.push(chs[i].titre);
+  if (state.chapters.length === all.length) state.chapters = [];
+  else state.chapters = all;
+  renderChapters();
+});
+
+$("revealBtn").addEventListener("click", function () { reveal(); });
+
+$("resetAnswersBtn").addEventListener("click", function () {
+  state.answers = [];
+  for (var i = 0; i < state.questions.length; i++) state.answers.push(state.mode === "open" ? "" : -1);
+  state.revealed = false;
+  renderBilan();
+  renderQuiz();
+  var liveScoreEl = document.getElementById("liveScore");
+  if (liveScoreEl) liveScoreEl.textContent = "";
+});
+
+$("zoomBtn").addEventListener("click", function () { openZoom(0); });
+
+$("exportBtn").addEventListener("click", function () { exportPng(); });
+
+$("copyBilanBtn").addEventListener("click", function () { copyBilan(); });
+
+$("exportBilanBtn").addEventListener("click", function () { exportBilanPng(); });
+
+$("backToCfgBtn").addEventListener("click", function () {
+  if (state.course) { stopCourseTimer(); state.course = null; }
+  $("quizPanel").style.display = "none";
+});
+
+$("ovClose").addEventListener("click", closeZoom);
+$("ovToggle").addEventListener("click", function () {
+  zoomMode = zoomMode === "correction" ? "questions" : "correction";
+  renderZoom();
+});
+
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeZoom();
+  if ($("overlay").classList.contains("show")) {
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); $("ovToggle").click(); }
+  }
+});
+
+// INIT : la graine proposee des l ouverture est celle du jour
+(function () {
+  var d0 = new Date();
+  $("seed").value = d0.getFullYear() * 10000 + (d0.getMonth() + 1) * 100 + d0.getDate();
+})();
+renderChapters();
+updateGenerateLabel();
+</script>
+</body>
+</html>

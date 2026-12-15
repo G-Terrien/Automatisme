@@ -1,0 +1,189 @@
+==========================================================================
+AUTOMATISMES — Seconde & Première
+Fichier de référence : LISEZMOI.txt — version du 14/10/2026
+==========================================================================
+
+1. CE QU'EST LE PROGRAMME
+--------------------------------------------------------------------------
+
+automatismes.html est un fichier HTML unique et autonome : ni installation,
+ni connexion internet, ni dépendance externe. On l'ouvre par double-clic dans
+un navigateur récent (Chrome, Edge ou Firefox recommandés).
+
+Il génère des séances de questions courtes, calculables de tête et sans
+calculatrice, pour les classes de Seconde et de Première, dans l'esprit de la
+partie « automatismes » de l'épreuve anticipée de mathématiques. Le contenu
+suit la structuration des cahiers d'automatismes Mathaléa (24 chapitres en
+Seconde, 28 en Première), alignés sur les programmes du BO 2026.
+
+Point essentiel : le programme ne contient pas une liste finie de questions.
+Il contient 247 modèles de questions paramétrés. À chaque génération, chaque
+modèle tire des valeurs — nombres, contextes, figures — dans des plages
+choisies pour que tout reste calculable de tête. La banque de questions est
+donc illimitée en pratique, et deux séances successives sont diffèrentes.
+
+Une séance compte de 2 à 6 questions (6 par défaut), au choix dans la
+configuration. Chaque question est accompagnée d'un corrigé
+commenté (la méthode, pas seulement le résultat).
+
+
+2. LA GRAINE
+--------------------------------------------------------------------------
+
+Définition. La graine est un nombre entier qui fixe le point de départ du
+générateur pseudo-aléatoire du programme (algorithme Mulberry32). Ce n'est ni
+un code, ni un numéro de question, ni une option : c'est l'état initial du
+tirage.
+
+Propriété fondamentale. À configuration identique — même niveau, mêmes
+chapitres, mêmes sous-types, même mode de réponse — la même graine produit
+exactement la même séance : mêmes questions, mêmes valeurs, mêmes
+propositions, sur n'importe quelle machine et n'importe quel jour. Modifier
+la graine, ou n'importe quel élément de la configuration, produit une séance
+différente.
+
+Usage concret :
+- Par défaut, la graine proposée est la date du jour au format AAAAMMJJ
+  (exemple : 20261012). Toute personne utilisant la même configuration le
+  même jour obtient la même séance, à l'identique.
+- Le bouton « Aujourd'hui » remet la graine du jour et génère la séance.
+- Le bouton « Refresh » tire une graine aléatoire : mêmes chapitres,
+  nouvelles valeurs, nouvelles questions.
+- La graine détermine aussi un décalage dans l'ordre d'exploration des
+  chapitres (rotation) : deux journées consécutives ne commencent pas par
+  les mêmes chapitres, ce qui évite de toujours interroger les premiers.
+- Les exports PNG sont nommés automatismes_<niveau>_<graine>.png et
+  bilan_<niveau>_<graine>.png : chaque fichier reste traçable vers la séance
+  exacte qui l'a produit.
+
+Conséquence pratique : pour retrouver ou partager une séance, noter cinq
+choses — niveau, chapitres (et sous-types éventuels), mode de réponse,
+nombre de questions, graine. C'est suffisant pour la reproduire à
+l'identique.
+
+
+3. LES DEUX MODES DE RÉPONSE
+--------------------------------------------------------------------------
+
+Mode propositions (case « Propositions de réponses » cochée, comportement
+par défaut). Chaque question offre quatre réponses dont une correcte. Les
+trois distracteurs ne sont pas aléatoires : ils reproduisent les erreurs
+fréquentes des élèves (inversion de signe, confusion produit/somme,
+coefficient oublié, bornes d'intervalle mal orientées...).
+
+Mode réponse courte (case décochée). Aucune proposition n'est affichée :
+l'élève produit lui-même sa réponse, sur ardoise ou papier, ou dans le champ
+de saisie prévu. La correction affiche la réponse attendue et le corrigé
+commenté ; la réponse saisie est comparée à l'attendue de façon tolérante
+sur la forme — accents, espaces, « x = » facultatif, unités, parenthèses,
+fractions équivalentes, ordre des solutions — mais pas sur la valeur.
+
+17 modèles sur 247 sont exclus du mode réponse courte, car leurs données ou
+leur réponse ne vivent que dans les propositions (« Parmi ces nombres,
+lequel... », « Laquelle de ces fonctions... », tableaux de signes en
+images). Les présenter sans leurs propositions rendrait l'énoncé ambigu ou
+infaisable : ils sont retirés plutôt que dénaturés. Les compteurs de
+chapitres et les sous-types affichés tiennent compte de cette exclusion.
+
+
+4. LE CONTENU
+--------------------------------------------------------------------------
+
+247 modèles répartis en 30 thèmes, rattachés aux chapitres numérotés
+exactement comme les cahiers :
+
+- Proportions, pourcentages, taux d'évolution (taux global et évolution
+  réciproque en Première uniquement) ;
+- Fractions, puissances, écritures des nombres, conversions d'unités
+  (longueurs, aires, volumes, durées, vitesses, unités informatiques) ;
+- Calcul littéral, développement et factorisation, équations, inéquations et
+  signes d'expressions ;
+- Isolation d'une variable dans une formule, résolution de problèmes
+  modélisés ;
+- Images et antécédents, équations de courbes, fonctions affines ;
+- Statistiques (indicateurs, lecture de données) et probabilités, dont les
+  probabilités conditionnelles en Première ;
+- Repérage, périmètres, aires et volumes, Pythagore, Thalès, trigonométrie ;
+- Lecture graphique : les figures (droites, paraboles, diagrammes en barres
+  ou circulaires, boîtes à moustaches) sont générées par le programme en
+  SVG, avec des valeurs lisibles sur le quadrillage et calculables de tête.
+  Les tableaux de variations et de signes demandés à partir d'une courbe
+  portent sur la seule zone d'abscisses visible sur la figure, jamais sur
+  l'ensemble des réels tout entier ; en correction, le tableau attendu est
+  affiché (tableau tracé, puis phrase d'explication), et non seulement
+  décrit. La recherche d'antécédents comporte
+  régulièrement des cas à plusieurs antécédents : parabole coupée par une
+  droite en pointillés (deux antécédents par symétrie) ou courbe coupant
+  l'axe des abscisses en plusieurs points.
+
+Sont volontairement absents, comme dans les cahiers : les tâches purement
+graphiques (tracer, placer) et les calculs non mentaux (grands systèmes,
+arrondis trigonométriques).
+
+Conventions typographiques : décimaux en notation française (virgule),
+fractions irréductibles dans les énoncés, séparateur de milliers pour les
+grands nombres, unités d'angle en degrés ; les questions de géométrie
+précisent l'unité attendue de la réponse (« en cm », « en cm² », « en cm³ »).
+Les énoncés sont générés en
+caractères ASCII puis reçoivent à l'affichage l'orthographe complète
+(accents, élisions), contrôlée par la suite de validation.
+
+
+5. DÉROULEMENT D'UNE SÉANCE
+--------------------------------------------------------------------------
+
+1. Configuration : niveau, mode de réponse, nombre de questions (2 à 6,
+   6 par défaut), chapitres (aucun chapitre coché
+   = mélange varié ; le bouton ▾ d'un chapitre ouvre des familles de
+   sous-types — 2 à 5 par chapitre, calquées sur les rubriques des cahiers ;
+   cocher une famille la prend en bloc, ▸ la déplie en sous-types
+   individuels), graine.
+2. « Générer » (le bouton affiche le nombre de questions choisi).
+3. Les élèves répondent, puis « Corriger la séance » : score, correction
+   question par question, bilan de séance.
+4. « Vidéoprojeter » : plein écran, les questions en grille adaptée à leur
+   nombre (2 × 3 par défaut) ;
+   la barre Espace bascule sur la correction (réponse attendue ou bonne
+   réponse seule, selon le mode, plus corrigé) ; Échap ferme.
+5. Récupération : « Exporter image » (PNG de la séance avec corrigés, fond
+   clair, pour le cahier de textes), « Copier le bilan (texte) » ou
+   « Exporter le bilan (PNG) ».
+
+COURSE AUX NOMBRES. Le bouton « Course aux nombres » (panneau de
+configuration) lance une séance spéciale dans l'esprit de la rubrique
+d'ouverture des cahiers : 10 questions de calcul mental transversales
+(fractions, pourcentages, puissances, conversions, ordres de grandeur,
+moyennes, probabilités, géométrie élémentaire — sans lien avec les
+chapitres choisis), en réponse courte, chronométrées 3 minutes. Le
+compteur est affiché pendant la course ; à son expiration (ou au clic sur
+« Corriger la séance »), la correction et le score sont affichés. Toute
+nouvelle génération normale met fin à la course.
+
+
+6. LIMITES ASSUMÉES
+--------------------------------------------------------------------------
+
+- Aucune donnée n'est sauvegardée : fermer l'onglet efface la séance en
+  cours. On la retrouve grâce à la graine, à condition d'avoir noté la
+  configuration.
+- En mode réponse courte, la comparaison automatique juge une écriture,
+  pas un raisonnement. Une valeur exacte donnée dans une forme non demandée
+  peut être refusée (par exemple 0,25 quand une fraction irréductible est
+  demandée) ; réciproquement, certaines formulations voisines de la réponse
+  attendue sont acceptées. Le corrigé affiché reste le juge final.
+- L'export PNG s'appuie sur une API du navigateur : utiliser Chrome ou Edge.
+  À défaut, une capture d'écran manuelle reste possible.
+- Le programme outille un rituel court de début d'heure ; il ne remplace ni
+  un exercice complet, ni une séance d'accompagnement personnalisé.
+
+
+7. VALIDATION
+--------------------------------------------------------------------------
+
+Le projet est livré avec une suite de validation (Windows : cscript //nologo
+_test_all.js). Elle assemble le fichier final, génère plusieurs milliers de
+questions dans les deux modes, vérifie l'unicité des propositions, la
+cohérence du chapitrage avec les cahiers, le rendu des accents et des
+formules, la validité XML des exports image par modèle, et refuse de
+valider au premier défaut rencontré. Toute modification du moteur doit
+repasser cette suite avant diffusion.
