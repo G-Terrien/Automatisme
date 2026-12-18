@@ -5353,7 +5353,7 @@ T.push(function (rng) {
   var ch = buildChoices(rng, correct, e1, e2, e3);
   var op = gt ? (strict ? ">" : "\\ge ") : (strict ? "<" : "\\le ");
   return {
-    niveau: "1ere", theme: "Etude graphique", subtype: "Inequations (lecture graphique)", mental: true,
+    niveau: pickNiv(rng), theme: "Etude graphique", subtype: "Inequations (lecture graphique)", mental: true,
     statement: svg + "La courbe represente une fonction $f$. L ensemble des solutions de l inequation $f(x)" + op + k + "$ est :",
     options: ch.options, correctIndex: ch.correctIndex,
     correction: "La parabole coupe " + (k === 0 ? "l axe des abscisses" : "la droite $y=" + k + "$") + " en $x=" + s1 + "$ et $x=" + s2 + "$. Elle est " + (gt ? "au-dessus" : "en dessous") + " " + (gt ? "a l exterieur de ces abscisses" : "entre ces abscisses") + ", donc $S=" + inner + "$."
@@ -5926,8 +5926,11 @@ T.push(function (rng) {
   };
 });
 
-// === 217. Equation reduite d une droite (lecture) (1ere) ===
+// === 217. Equation reduite d une droite (lecture) (2nde/1ere) ===
+// Annexe BO n.24 du 12/06/2025 : "Lire graphiquement l equation reduite d une droite"
+// est mobilisable des la seconde (item en italique).
 T.push(function (rng) {
+  var niv = pickNiv(rng);
   var m = pick(rng, [-2, -1, 1, 2]);
   var p = ri(rng, -3, 3);
   while (p === 0) p = ri(rng, -3, 3);
@@ -5942,7 +5945,7 @@ T.push(function (rng) {
   if (hasDup(correct, e1, e2, e3)) return null;
   var ch = buildChoices(rng, correct, e1, e2, e3);
   return {
-    niveau: "1ere", theme: "Lecture graphique droites", subtype: "Equation reduite d une droite (lecture)", mental: true,
+    niveau: niv, theme: "Lecture graphique droites", subtype: "Equation reduite d une droite (lecture)", mental: true,
     statement: svg + "La droite representee a pour equation :",
     options: ch.options, correctIndex: ch.correctIndex,
     correction: "La droite passe par $(0 ; " + p + ")$, donc $p=" + p + "$ ; quand $x$ augmente de 1, $y$ " + (m > 0 ? "augmente" : "diminue") + " de " + Math.abs(m) + ", donc $y=" + cx(m) + term(p) + "$."
@@ -7156,6 +7159,57 @@ T.push(function (rng) {
 // Familles de sous-types : regroupement pedagogique calque sur les "A retenir"
 // des cahiers (2 a 5 familles par chapitre). L UI affiche les familles au premier
 // niveau et les sous-types au second ; genSession garde sa semantique exacte.
+// === Audit BO n.24 du 12/06/2025 (session 2027) : ajouts ===
+
+// 252. Coefficient directeur depuis les coordonnees de deux points (2nde/1ere)
+// Annexe BO : "Determiner le coefficient directeur d une droite a partir des
+// coordonnees de deux de ses points" - absent du moteur avant l audit.
+T.push(function (rng) {
+  var m = ri(rng, -3, 3); if (m === 0) m = 1;
+  var dx = ri(rng, 1, 3);
+  var x1 = ri(rng, -2, 2), x2 = x1 + dx;
+  var p = ri(rng, -4, 4);
+  var y1 = m * x1 + p, y2 = m * x2 + p;
+  var dy = y2 - y1;
+  var correct = "" + m;
+  var e1 = "" + (m + 1), e2 = "" + (m - 1), e3 = "" + dy;
+  if (hasDup(correct, e1, e2, e3)) return null;
+  var ch = buildChoices(rng, correct, e1, e2, e3);
+  var niv = pickNiv(rng);
+  return {
+    niveau: niv, theme: "Fonctions affines", subtype: "Coefficient directeur (deux points)", mental: true,
+    statement: "$d$ est une droite passant par $A(" + x1 + " ; " + y1 + ")$ et $B(" + x2 + " ; " + y2 + ")$. Son coefficient directeur est :",
+    ansOpen: correct,
+    options: ch.options, correctIndex: ch.correctIndex,
+    correction: "Coefficient directeur $=\\\\dfrac{y_B-y_A}{x_B-x_A}=\\\\dfrac{" + dy + "}{" + dx + "}=" + m + "$."
+  };
+});
+
+// 253. Identifier une droite d equation donnee parmi des figures (2nde/1ere)
+// Annexe BO : "Tracer une droite donnee par son equation reduite" - version QCM
+// lisible (choisir la figure), le trac e pur etant ecarte comme dans les cahiers.
+T.push(function (rng) {
+  var m = pick(rng, [-2, -1, 1, 2]);
+  var p = ri(rng, -3, 3);
+  while (p === 0) p = ri(rng, -3, 3);
+  var c = svgCtx(-4, 4, -4, 4);
+  function fig(a, b) {
+    return svgGraph(c, svgLine(c, a, b, "#2563eb") + "<text x='10' y='20' font-size='16' fill='#334155' font-weight='bold'>(d)</text>");
+  }
+  var e1 = fig(-m, p), e2 = fig(m, -p), e3 = fig(m, p + (p > 0 ? -1 : 1));
+  var correct = fig(m, p);
+  if (hasDup(correct, e1, e2, e3)) return null;
+  var ch = buildChoices(rng, correct, e1, e2, e3);
+  var niv = pickNiv(rng);
+  return {
+    niveau: niv, theme: "Lecture graphique droites", subtype: "Identifier la droite (equation)", mental: true,
+    statement: "Laquelle de ces droites a pour equation reduite $y=" + cx(m) + term(p) + "$ ?",
+    openOk: false,
+    options: ch.options, correctIndex: ch.correctIndex,
+    correction: "La droite cherchee coupe l axe des ordonnees a l ordonnee $" + p + "$ et, quand $x$ augmente de 1, $y$ " + (m > 0 ? "augmente" : "diminue") + " de " + Math.abs(m) + "."
+  };
+});
+
 var SUBTYPE_FAMILIES = {
   "Proportions": [
     ["Tableaux de proportionnalite", ["Quatrieme proportionnelle", "Tableau de proportionnalite"]],
@@ -7163,9 +7217,8 @@ var SUBTYPE_FAMILIES = {
     ["Totaux et proportions composees", ["Retrouver le total", "Proportion d une proportion"]]
   ],
   "Pourcentages": [
-    ["Prendre un pourcentage", ["Pourcentage d une quantite", "Pourcentage du complement"]],
-    ["Retrouver la reference", ["Retrouver le taux", "Retrouver le prix initial"]],
-    ["Pourcentages successifs", ["Pourcentage d un pourcentage"]]
+    ["Prendre un pourcentage", ["Pourcentage d une quantite", "Pourcentage du complement", "Pourcentage d un pourcentage"]],
+    ["Retrouver la reference", ["Retrouver le taux", "Retrouver le prix initial"]]
   ],
   "Taux d evolution": [
     ["Coefficient multiplicateur", ["Coefficient multiplicateur", "CM vers taux", "CM repete"]],
@@ -7177,8 +7230,7 @@ var SUBTYPE_FAMILIES = {
     ["Valeur finale et evolutions opposees", ["Evolutions opposees", "Evolutions successives : valeur finale"]]
   ],
   "Evolution reciproque": [
-    ["Taux reciproques", ["Evolution reciproque", "Taux reciproque (hausse)", "Taux reciproque"]],
-    ["Coefficient reciproque", ["Coefficient reciproque"]]
+    ["Taux et coefficients reciproques", ["Evolution reciproque", "Taux reciproque (hausse)", "Taux reciproque", "Coefficient reciproque"]]
   ],
   "Comparer deux nombres": [
     ["Comparer des fractions", ["Comparer des fractions", "Comparaison sans calcul"]],
@@ -7187,10 +7239,9 @@ var SUBTYPE_FAMILIES = {
   ],
   "Fractions": [
     ["Sommes et differences", ["Somme de fractions", "Priorites operatoires"]],
-    ["Produits et quotients", ["Produit de fractions", "Quotient de fractions"]],
+    ["Produits, quotients et inverses", ["Produit de fractions", "Quotient de fractions", "Inverse d une fraction", "Fraction a etage"]],
     ["Simplifier et decomposer", ["Simplifier une fraction", "Decomposition entier + fraction", "Egalite de fractions"]],
-    ["Fractions et quantites", ["Fraction d une quantite", "Retrouver le tout"]],
-    ["Inverses", ["Inverse d une fraction", "Fraction a etage"]]
+    ["Fractions et quantites", ["Fraction d une quantite", "Retrouver le tout"]]
   ],
   "Puissances": [
     ["Regles sur les puissances", ["Produit de puissances de 10", "Quotient de puissances de 10", "Puissance de puissance", "Produit meme exposant", "Regrouper les exposants"]],
@@ -7200,8 +7251,7 @@ var SUBTYPE_FAMILIES = {
   ],
   "Nombres et ecritures": [
     ["Notation scientifique", ["Notation scientifique", "Scientifique vers decimal", "Comparer des scientifiques", "Produit de notations scientifiques"]],
-    ["Decimaux et fractions", ["Decimal vers fraction", "Fraction vers decimal", "Decomposition canonique"]],
-    ["Pourcentages et ecritures", ["Pourcentage et ecritures"]]
+    ["Decimaux, fractions et pourcentages", ["Decimal vers fraction", "Fraction vers decimal", "Decomposition canonique", "Pourcentage et ecritures"]]
   ],
   "Ordre de grandeur": [
     ["Ordres de grandeur", ["Ordre de grandeur d un produit", "Ordre de grandeur d un quotient", "Ordre de grandeur d une somme de puissances de 10"]],
@@ -7214,11 +7264,10 @@ var SUBTYPE_FAMILIES = {
     ["Unites informatiques", ["Unites informatiques"]]
   ],
   "Calcul litteral": [
-    ["Reduire et evaluer", ["Reduction", "Evaluer une expression"]],
+    ["Reduire, evaluer et regles de calcul", ["Reduction", "Evaluer une expression", "Oppose d une somme", "Regles du produit (x fois x, fois 0, fois 1)"]],
     ["Traduire en expression", ["Phrase vers expression", "Composer une expression", "Longueur en fonction de x"]],
     ["Programmes et parentheses", ["Programme de calcul", "Supprimer des parentheses"]],
-    ["Distributivite", ["Distributivite simple", "Coefficient fractionnaire"]],
-    ["Regles de calcul", ["Oppose d une somme", "Regles du produit (x fois x, fois 0, fois 1)"]]
+    ["Distributivite", ["Distributivite simple", "Coefficient fractionnaire"]]
   ],
   "Developper et factoriser": [
     ["Developper", ["Developper (x+p)(x+q)", "Double distributivite", "Developper (x plus ou moins b)^2", "Expression composee"]],
@@ -7260,12 +7309,12 @@ var SUBTYPE_FAMILIES = {
   ],
   "Fonctions affines": [
     ["Images et antecedents", ["Image par une fonction affine", "Antecedent par une fonction affine"]],
-    ["Expression d une fonction affine", ["Coefficient directeur", "Equation reduite de droite", "Reconnaitre une fonction affine", "Expression depuis deux images", "Reconnaitre une fonction lineaire"]],
+    ["Expression d une fonction affine", ["Coefficient directeur", "Coefficient directeur (deux points)", "Equation reduite de droite", "Reconnaitre une fonction affine", "Expression depuis deux images", "Reconnaitre une fonction lineaire"]],
     ["Variations et entiers", ["Sens de variation", "Plus grand entier", "Plus petit entier"]],
     ["Signes", ["Signe depuis deux valeurs", "Tableau de signes d une fonction affine"]]
   ],
   "Lecture graphique droites": [
-    ["Lire une droite", ["Coefficient directeur (lecture)", "Equation reduite d une droite (lecture)", "Comparer deux droites"]]
+    ["Lire une droite", ["Coefficient directeur (lecture)", "Equation reduite d une droite (lecture)", "Identifier la droite (equation)", "Comparer deux droites"]]
   ],
   "Etude graphique": [
     ["Variations et extrema", ["Variations et comparaison", "Maximum d une fonction"]],
@@ -7276,8 +7325,7 @@ var SUBTYPE_FAMILIES = {
   "Indicateurs statistiques": [
     ["Moyennes", ["Moyenne", "Moyenne ponderee", "Moyenne par classes", "Valeur manquante"]],
     ["Mediane et rangs", ["Mediane", "Rang de la mediane"]],
-    ["Dispersion", ["Etendue", "Variance d une loi uniforme"]],
-    ["Frequence", ["Frequence"]],
+    ["Dispersion et frequence", ["Etendue", "Variance d une loi uniforme", "Frequence"]],
     ["Comparer des series", ["Comparer deux series", "Effet d une transformation"]]
   ],
   "Lire des donnees": [
@@ -7288,10 +7336,9 @@ var SUBTYPE_FAMILIES = {
   ],
   "Probabilites": [
     ["Probabilites simples", ["Probabilite simple", "Evenement contraire", "Validite d une probabilite"]],
-    ["Union et intersection", ["Union (incompatibles)", "Intersection (independance)", "Intersection et tableau croise"]],
+    ["Union, intersection et conditionnelles", ["Union (incompatibles)", "Intersection (independance)", "Intersection et tableau croise", "Probabilite conditionnelle depuis un tableau"]],
     ["Lois de probabilite", ["Completer une loi", "Esperance d une loi simple", "Linearite de l esperance", "Effectif depuis une probabilite"]],
-    ["Experiences composees", ["Somme de deux des", "Denombrer une experience composee", "Tirage avec remise", "Comparer deux urnes"]],
-    ["Conditionnelles (tableaux)", ["Probabilite conditionnelle depuis un tableau"]]
+    ["Experiences composees", ["Somme de deux des", "Denombrer une experience composee", "Tirage avec remise", "Comparer deux urnes"]]
   ],
   "Probabilites conditionnelles": [
     ["Probabilites conditionnelles", ["Probabilite conditionnelle", "Calculer une conditionnelle", "Traduire une probabilite"]],
