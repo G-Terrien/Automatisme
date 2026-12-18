@@ -1,6 +1,6 @@
 ==========================================================================
 AUTOMATISMES — Seconde & Première
-Fichier de référence : LISEZMOI.txt — version 0.5
+Fichier de référence : LISEZMOI.txt — version 0.6
 ==========================================================================
 
 1. CE QU'EST LE PROGRAMME
@@ -17,7 +17,7 @@ suit la structuration des cahiers d'automatismes Mathaléa (24 chapitres en
 Seconde, 28 en Première), alignés sur les programmes du BO 2026.
 
 Point essentiel : le programme ne contient pas une liste finie de questions.
-Il contient 247 modèles de questions paramétrés. À chaque génération, chaque
+Il contient 249 modèles de questions paramétrés. À chaque génération, chaque
 modèle tire des valeurs — nombres, contextes, figures — dans des plages
 choisies pour que tout reste calculable de tête. La banque de questions est
 donc illimitée en pratique, et deux séances successives sont diffèrentes.
@@ -78,7 +78,7 @@ commenté ; la réponse saisie est comparée à l'attendue de façon tolérante
 sur la forme — accents, espaces, « x = » facultatif, unités, parenthèses,
 fractions équivalentes, ordre des solutions — mais pas sur la valeur.
 
-17 modèles sur 247 sont exclus du mode réponse courte, car leurs données ou
+18 modèles sur 249 sont exclus du mode réponse courte, car leurs données ou
 leur réponse ne vivent que dans les propositions (« Parmi ces nombres,
 lequel... », « Laquelle de ces fonctions... », tableaux de signes en
 images). Les présenter sans leurs propositions rendrait l'énoncé ambigu ou
@@ -89,7 +89,7 @@ chapitres et les sous-types affichés tiennent compte de cette exclusion.
 4. LE CONTENU
 --------------------------------------------------------------------------
 
-247 modèles répartis en 30 thèmes, rattachés aux chapitres numérotés
+249 modèles répartis en 30 thèmes, rattachés aux chapitres numérotés
 exactement comme les cahiers :
 
 - Proportions, pourcentages, taux d'évolution (taux global et évolution
@@ -115,6 +115,14 @@ exactement comme les cahiers :
   régulièrement des cas à plusieurs antécédents : parabole coupée par une
   droite en pointillés (deux antécédents par symétrie) ou courbe coupant
   l'axe des abscisses en plusieurs points.
+- Revue d'audit (version 0.6), contre l'annexe « Automatismes évaluables »
+  du BO n° 24 du 12 juin 2025 (session 2027) et les sujets zéro / bac
+  blancs : ajout du coefficient directeur à partir de deux points,
+  de l'identification d'une droite d'équation donnée (QCM de figures), et
+  ouverture aux deux niveaux de la lecture de l'équation réduite d'une
+  droite et de la résolution graphique d'une inéquation f(x) < k. Les
+  familles de sous-types ont été fusionnées pour rester lisibles
+  (2 à 4 familles par chapitre).
 
 Sont volontairement absents, comme dans les cahiers : les tâches purement
 graphiques (tracer, placer) et les calculs non mentaux (grands systèmes,
