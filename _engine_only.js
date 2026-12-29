@@ -7210,6 +7210,55 @@ T.push(function (rng) {
   };
 });
 
+// 254. Montrer que puis conclure : forme factorisee puis produit nul (2nde/1ere)
+// Esprit sujets zero : "montrer que f(x) = ... puis en deduire les solutions".
+// En QCM, la partie "montrer" devient une verification que l eleve peut faire
+// de tete (substitution d une racine), la question porte sur la deduction.
+T.push(function (rng) {
+  var a = ri(rng, 1, 4), b = ri(rng, 1, 4);
+  if (a === b) b = a + 1;
+  var s = a + b, pp = a * b;
+  var fTxt = "x^2" + (s >= 0 ? "+" : "-") + Math.abs(s) + "x" + term(pp);
+  var factTxt = "(x" + term(-a) + ")(x" + term(-b) + ")";
+  var correct = "x=" + a + " et x=" + b;
+  var e1 = "x=" + (-a) + " et x=" + (-b);
+  var e2 = "x=" + s + " et x=" + pp;
+  var e3 = "x=" + a + " et x=" + (-b);
+  if (hasDup(correct, e1, e2, e3)) return null;
+  var ch = buildChoices(rng, correct, e1, e2, e3);
+  var niv = pickNiv(rng);
+  return {
+    niveau: niv, theme: "Equations", subtype: "Montrer que puis conclure (equation)", mental: true,
+    statement: "$f(x)=" + fTxt + "$. Verifier que $f(" + a + ")=0$, puis en deduire les solutions de $f(x)=0$ :",
+    ansOpen: "x=" + a + " et x=" + b,
+    openAlt: ["x=" + b + " et x=" + a, "x=" + a + " ; x=" + b, "x=" + b + " ; x=" + a, "" + a + " et " + b, "" + b + " et " + a],
+    options: ch.options, correctIndex: ch.correctIndex,
+    correction: "$f(" + a + ")=" + a + "^2" + term(s) + "\\times " + a + term(pp) + "=0$ : $f(" + a + ")=0$, la forme factorisee $f(x)=" + factTxt + "$ est valide. Equation produit nul : $x=" + a + "$ ou $x=" + b + "$."
+  };
+});
+
+// 255. Montrer que puis conclure : identite remarquable et calcul mental (2nde/1ere)
+T.push(function (rng) {
+  var k = ri(rng, 2, 4);
+  var base = pick(rng, [10, 20, 50]);
+  var big = base * base - k * k;
+  var nA = base - k, nB = base + k;
+  var correct = "" + big;
+  var e1 = "" + (base * base + k * k);
+  var e2 = "" + (big + 2 * k * base);
+  var e3 = "" + (big - 1);
+  if (hasDup(correct, e1, e2, e3)) return null;
+  var ch = buildChoices(rng, correct, e1, e2, e3);
+  var niv = pickNiv(rng);
+  return {
+    niveau: niv, theme: "Developper et factoriser", subtype: "Montrer que puis conclure (identites)", mental: true,
+    statement: "Verifier que $" + nA + " \\times " + nB + "=(" + base + "-" + k + ")(" + base + "+" + k + ")$, puis en deduire la valeur de $" + nA + " \\times " + nB + "$ :",
+    ansOpen: "" + big,
+    options: ch.options, correctIndex: ch.correctIndex,
+    correction: "Identite $(a-b)(a+b)=a^2-b^2$ avec $a=" + base + "$ et $b=" + k + "$ : $" + nA + " \\times " + nB + "=" + base + "^2-" + k + "^2=" + base * base + "-" + k * k + "=" + big + "$."
+  };
+});
+
 var SUBTYPE_FAMILIES = {
   "Proportions": [
     ["Tableaux de proportionnalite", ["Quatrieme proportionnelle", "Tableau de proportionnalite"]],
@@ -7271,12 +7320,12 @@ var SUBTYPE_FAMILIES = {
   ],
   "Developper et factoriser": [
     ["Developper", ["Developper (x+p)(x+q)", "Double distributivite", "Developper (x plus ou moins b)^2", "Expression composee"]],
-    ["Factoriser", ["Factoriser (difference de carres)", "Factoriser (facteur commun)", "Factoriser (facteur commun litteral)", "Factoriser (carre parfait)"]],
+    ["Factoriser", ["Factoriser (difference de carres)", "Factoriser (facteur commun)", "Factoriser (facteur commun litteral)", "Factoriser (carre parfait)", "Montrer que puis conclure (identites)"]],
     ["Calcul mental et quotients", ["Difference de deux carres", "Quotient litteral"]]
   ],
   "Equations": [
     ["Equations du premier degre", ["Equation du premier degre", "Equation avec parentheses", "Nombre de solutions d une equation ax+b=cx+d", "Parametre en pourcentage"]],
-    ["Equations produit et quotient", ["Equation produit nul", "Equation quotient", "Factorisation puis produit nul"]],
+    ["Equations produit et quotient", ["Equation produit nul", "Equation quotient", "Factorisation puis produit nul", "Montrer que puis conclure (equation)"]],
     ["Equations avec carres", ["Equation x^2 = a", "Equation (x - a)^2 = b"]],
     ["Tester et substituer", ["Tester une solution", "Substitution", "Substitution (fraction)"]]
   ],
