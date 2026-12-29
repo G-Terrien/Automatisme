@@ -168,9 +168,29 @@ button {
   .ovcard .ovgood { font-size: .95rem; }
   header h1 { font-size: 1.1rem; }
 }
+#printRoot { display: none; }
+.p-doc { font-family: "Segoe UI", system-ui, sans-serif; color: #111; }
+.p-head { border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 14px; }
+.p-title { font-size: 17px; font-weight: 700; }
+.p-sub { font-size: 12px; color: #333; }
+.p-q { border: 1px solid #666; border-radius: 6px; padding: 10px 12px; margin-bottom: 10px; break-inside: avoid; }
+.p-qh { font-size: 10px; color: #555; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 4px; }
+.p-qs { font-size: 13.5px; font-weight: 600; margin-bottom: 6px; }
+.p-opt { font-size: 12.5px; padding: 1px 0; }
+.p-lines { margin-top: 10px; border-top: 1px dotted #999; height: 44px; }
+.p-corrbreak { break-before: page; }
+.p-corrq { font-size: 13px; margin-bottom: 10px; break-inside: avoid; }
+.p-corr { font-size: 11.5px; color: #222; background: #f1f5f9; border-left: 3px solid #2563eb; padding: 6px 8px; margin-top: 4px; }
+.p-ans { font-size: 13px; font-weight: 700; color: #047857; }
+@media print {
+  body > *:not(#printRoot) { display: none !important; }
+  #printRoot { display: block !important; }
+  body { background: #fff !important; }
+}
 </style>
 </head>
 <body>
+<div id="printRoot"></div>
 <header>
   <h1>Automatismes <span class="badge">Rituel début d'heure</span></h1>
   <div class="sub">Seconde &amp; Première — épreuve anticipée sans calculatrice — automatismes des cahiers Mathaléa (BO 2026)</div>
@@ -241,6 +261,7 @@ button {
       <button class="btn-secondary" id="resetAnswersBtn">Effacer mes réponses</button>
       <button class="btn-secondary" id="zoomBtn">Vidéoprojeter (zoom)</button>
       <button class="btn-secondary" id="exportBtn" title="Image PNG des questions avec corriges, a coller dans le cahier de textes">Exporter image (PNG)</button>
+      <button class="btn-secondary" id="printBtn" title="Feuille A4 : sujet avec espace de reponse, puis corrige sur page separee">Imprimer (A4)</button>
       <button class="btn-secondary" id="refreshBtn" title="Nouvelles valeurs aleatoires, memes chapitres">Refresh</button>
       <button class="btn-ghost" id="backToCfgBtn">Retour config</button>
     </div>
@@ -260,7 +281,7 @@ button {
 </main>
 
 <footer style="text-align:center;color:#64748b;font-size:.78rem;padding:8px 20px 26px">
-  G&#233;n&#233;rateur d'automatismes &#8212; Seconde &amp; Premi&#232;re &#8212; cahiers MathAL&#233;a &#8212; &#233;preuve anticip&#233;e sans calculatrice &#8212; version 0.6
+  G&#233;n&#233;rateur d'automatismes &#8212; Seconde &amp; Premi&#232;re &#8212; cahiers MathAL&#233;a &#8212; &#233;preuve anticip&#233;e sans calculatrice &#8212; version 0.7
 </footer>
 
 <div class="overlay" id="overlay">
@@ -7493,6 +7514,55 @@ T.push(function (rng) {
   };
 });
 
+// 254. Montrer que puis conclure : forme factorisee puis produit nul (2nde/1ere)
+// Esprit sujets zero : "montrer que f(x) = ... puis en deduire les solutions".
+// En QCM, la partie "montrer" devient une verification que l eleve peut faire
+// de tete (substitution d une racine), la question porte sur la deduction.
+T.push(function (rng) {
+  var a = ri(rng, 1, 4), b = ri(rng, 1, 4);
+  if (a === b) b = a + 1;
+  var s = a + b, pp = a * b;
+  var fTxt = "x^2" + (s >= 0 ? "+" : "-") + Math.abs(s) + "x" + term(pp);
+  var factTxt = "(x" + term(-a) + ")(x" + term(-b) + ")";
+  var correct = "x=" + a + " et x=" + b;
+  var e1 = "x=" + (-a) + " et x=" + (-b);
+  var e2 = "x=" + s + " et x=" + pp;
+  var e3 = "x=" + a + " et x=" + (-b);
+  if (hasDup(correct, e1, e2, e3)) return null;
+  var ch = buildChoices(rng, correct, e1, e2, e3);
+  var niv = pickNiv(rng);
+  return {
+    niveau: niv, theme: "Equations", subtype: "Montrer que puis conclure (equation)", mental: true,
+    statement: "$f(x)=" + fTxt + "$. Verifier que $f(" + a + ")=0$, puis en deduire les solutions de $f(x)=0$ :",
+    ansOpen: "x=" + a + " et x=" + b,
+    openAlt: ["x=" + b + " et x=" + a, "x=" + a + " ; x=" + b, "x=" + b + " ; x=" + a, "" + a + " et " + b, "" + b + " et " + a],
+    options: ch.options, correctIndex: ch.correctIndex,
+    correction: "$f(" + a + ")=" + a + "^2" + term(s) + "\\times " + a + term(pp) + "=0$ : $f(" + a + ")=0$, la forme factorisee $f(x)=" + factTxt + "$ est valide. Equation produit nul : $x=" + a + "$ ou $x=" + b + "$."
+  };
+});
+
+// 255. Montrer que puis conclure : identite remarquable et calcul mental (2nde/1ere)
+T.push(function (rng) {
+  var k = ri(rng, 2, 4);
+  var base = pick(rng, [10, 20, 50]);
+  var big = base * base - k * k;
+  var nA = base - k, nB = base + k;
+  var correct = "" + big;
+  var e1 = "" + (base * base + k * k);
+  var e2 = "" + (big + 2 * k * base);
+  var e3 = "" + (big - 1);
+  if (hasDup(correct, e1, e2, e3)) return null;
+  var ch = buildChoices(rng, correct, e1, e2, e3);
+  var niv = pickNiv(rng);
+  return {
+    niveau: niv, theme: "Developper et factoriser", subtype: "Montrer que puis conclure (identites)", mental: true,
+    statement: "Verifier que $" + nA + " \\times " + nB + "=(" + base + "-" + k + ")(" + base + "+" + k + ")$, puis en deduire la valeur de $" + nA + " \\times " + nB + "$ :",
+    ansOpen: "" + big,
+    options: ch.options, correctIndex: ch.correctIndex,
+    correction: "Identite $(a-b)(a+b)=a^2-b^2$ avec $a=" + base + "$ et $b=" + k + "$ : $" + nA + " \\times " + nB + "=" + base + "^2-" + k + "^2=" + base * base + "-" + k * k + "=" + big + "$."
+  };
+});
+
 var SUBTYPE_FAMILIES = {
   "Proportions": [
     ["Tableaux de proportionnalite", ["Quatrieme proportionnelle", "Tableau de proportionnalite"]],
@@ -7554,12 +7624,12 @@ var SUBTYPE_FAMILIES = {
   ],
   "Developper et factoriser": [
     ["Developper", ["Developper (x+p)(x+q)", "Double distributivite", "Developper (x plus ou moins b)^2", "Expression composee"]],
-    ["Factoriser", ["Factoriser (difference de carres)", "Factoriser (facteur commun)", "Factoriser (facteur commun litteral)", "Factoriser (carre parfait)"]],
+    ["Factoriser", ["Factoriser (difference de carres)", "Factoriser (facteur commun)", "Factoriser (facteur commun litteral)", "Factoriser (carre parfait)", "Montrer que puis conclure (identites)"]],
     ["Calcul mental et quotients", ["Difference de deux carres", "Quotient litteral"]]
   ],
   "Equations": [
     ["Equations du premier degre", ["Equation du premier degre", "Equation avec parentheses", "Nombre de solutions d une equation ax+b=cx+d", "Parametre en pourcentage"]],
-    ["Equations produit et quotient", ["Equation produit nul", "Equation quotient", "Factorisation puis produit nul"]],
+    ["Equations produit et quotient", ["Equation produit nul", "Equation quotient", "Factorisation puis produit nul", "Montrer que puis conclure (equation)"]],
     ["Equations avec carres", ["Equation x^2 = a", "Equation (x - a)^2 = b"]],
     ["Tester et substituer", ["Tester une solution", "Substitution", "Substitution (fraction)"]]
   ],
@@ -8210,6 +8280,7 @@ var FR_MAP = [
   "exterieur", "extérieur", "Exterieur", "Extérieur",
   "experience", "expérience", "Experience", "Expérience",
   "composee", "composée", "identite", "identité", "Identite", "Identité",
+  "Verifier", "Vérifier", "verifier", "vérifier", "deduire", "déduire", "Deduire", "Déduire",
   "Parametre", "Paramètre", "parametre", "paramètre",
   "mediane", "médiane", "Mediane", "Médiane", "ponderee", "pondérée",
   "dispersee", "dispersée", "apparait", "apparaît",
@@ -9350,6 +9421,55 @@ $("resetAnswersBtn").addEventListener("click", function () {
 $("zoomBtn").addEventListener("click", function () { openZoom(0); });
 
 $("exportBtn").addEventListener("click", function () { exportPng(); });
+
+// ============================================================
+// IMPRESSION A4 : sujet avec espace de reponse, corrige page suivante
+// ============================================================
+function printBuildDoc() {
+  var d = new Date();
+  var dateStr = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
+  var chapStr = state.chapters.length ? state.chapters.join(" ; ") : "Mélange varié (tous chapitres)";
+  var h = "<div class='p-doc'>";
+  h += "<div class='p-head'><div class='p-title'>Automatismes — " + (state.niveau === "2nde" ? "Seconde" : "Première") + " — sujet</div>";
+  h += "<div class='p-sub'>" + dateStr + " — graine " + state.seed + " — " + escHtml(fr(chapStr)) + " — Sans calculatrice</div></div>";
+  for (var i = 0; i < state.questions.length; i++) {
+    var q = state.questions[i];
+    h += "<div class='p-q'>";
+    h += "<div class='p-qh'>Question " + (i + 1) + "</div>";
+    h += "<div class='p-qs'>" + renderMath(q.statement) + "</div>";
+    if (state.mode !== "open") {
+      for (var o = 0; o < q.options.length; o++) {
+        h += "<div class='p-opt'>" + LETTERS[o] + ") " + renderMath(q.options[o]) + "</div>";
+      }
+    }
+    h += "<div class='p-lines'></div>";
+    h += "</div>";
+  }
+  h += "<div class='p-corrbreak'></div>";
+  h += "<div class='p-head'><div class='p-title'>Automatismes — " + (state.niveau === "2nde" ? "Seconde" : "Première") + " — corrigé</div>";
+  h += "<div class='p-sub'>Mêmes questions, graine " + state.seed + "</div></div>";
+  for (var j = 0; j < state.questions.length; j++) {
+    var qq = state.questions[j];
+    h += "<div class='p-corrq'><b>" + (j + 1) + ")</b> " + renderMath(qq.statement);
+    if (state.mode === "open") {
+      h += " <span class='p-ans'>Réponse : " + renderMath(qq.answer) + "</span>";
+    } else {
+      h += " <span class='p-ans'>Réponse : " + LETTERS[qq.correctIndex] + ") " + renderMath(qq.options[qq.correctIndex]) + "</span>";
+    }
+    h += "<div class='p-corr'>" + renderMath(qq.correction) + "</div></div>";
+  }
+  h += "</div>";
+  return h;
+}
+
+function printDoc() {
+  if (!state.questions.length) return;
+  var root = $("printRoot");
+  root.innerHTML = printBuildDoc();
+  window.print();
+}
+
+$("printBtn").addEventListener("click", function () { printDoc(); });
 
 $("copyBilanBtn").addEventListener("click", function () { copyBilan(); });
 

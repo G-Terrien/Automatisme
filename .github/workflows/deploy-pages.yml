@@ -1,0 +1,46 @@
+name: Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Assembler automatismes.html
+        run: |
+          node -e "
+          var fs = require('fs');
+          var tpl = fs.readFileSync('_ui_template.html', 'utf8');
+          var eng = fs.readFileSync('_engine_only.js', 'utf8');
+          if (tpl.split('%%ENGINE%%').length !== 2) { console.error('placeholder %%ENGINE%% invalide'); process.exit(1); }
+          var out = tpl.split('%%ENGINE%%').join(eng);
+          fs.writeFileSync('automatismes.html', out);
+          console.log('assemble : ' + out.length + ' caracteres');
+          "
+
+      - name: Valider (suite Node)
+        run: node test_all_node.js
+
+      - name: Preparer le site (index.html)
+        run: |
+          mkdir -p site
+          cp automatismes.html site/index.html
+
+      - name: Deployer sur gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          force_orphan: false
+          commit_message: "Deploy GitHub Pages depuis main (${{ github.sha }})"

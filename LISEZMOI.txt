@@ -1,6 +1,6 @@
 ==========================================================================
 AUTOMATISMES — Seconde & Première
-Fichier de référence : LISEZMOI.txt — version 0.6
+Fichier de référence : LISEZMOI.txt — version 0.7
 ==========================================================================
 
 1. CE QU'EST LE PROGRAMME
@@ -17,7 +17,7 @@ suit la structuration des cahiers d'automatismes Mathaléa (24 chapitres en
 Seconde, 28 en Première), alignés sur les programmes du BO 2026.
 
 Point essentiel : le programme ne contient pas une liste finie de questions.
-Il contient 249 modèles de questions paramétrés. À chaque génération, chaque
+Il contient 251 modèles de questions paramétrés. À chaque génération, chaque
 modèle tire des valeurs — nombres, contextes, figures — dans des plages
 choisies pour que tout reste calculable de tête. La banque de questions est
 donc illimitée en pratique, et deux séances successives sont diffèrentes.
@@ -78,7 +78,7 @@ commenté ; la réponse saisie est comparée à l'attendue de façon tolérante
 sur la forme — accents, espaces, « x = » facultatif, unités, parenthèses,
 fractions équivalentes, ordre des solutions — mais pas sur la valeur.
 
-18 modèles sur 249 sont exclus du mode réponse courte, car leurs données ou
+18 modèles sur 251 sont exclus du mode réponse courte, car leurs données ou
 leur réponse ne vivent que dans les propositions (« Parmi ces nombres,
 lequel... », « Laquelle de ces fonctions... », tableaux de signes en
 images). Les présenter sans leurs propositions rendrait l'énoncé ambigu ou
@@ -89,7 +89,7 @@ chapitres et les sous-types affichés tiennent compte de cette exclusion.
 4. LE CONTENU
 --------------------------------------------------------------------------
 
-249 modèles répartis en 30 thèmes, rattachés aux chapitres numérotés
+251 modèles répartis en 30 thèmes, rattachés aux chapitres numérotés
 exactement comme les cahiers :
 
 - Proportions, pourcentages, taux d'évolution (taux global et évolution
@@ -123,6 +123,10 @@ exactement comme les cahiers :
   droite et de la résolution graphique d'une inéquation f(x) < k. Les
   familles de sous-types ont été fusionnées pour rester lisibles
   (2 à 4 familles par chapitre).
+- Questions en deux temps (version 0.7), dans l'esprit des sujets zéro :
+  « vérifier que… puis en déduire… » — vérification d'une racine d'un
+  trinôme puis équation produit nul, et vérification d'une écriture
+  (a−b)(a+b) puis calcul par identité remarquable.
 
 Sont volontairement absents, comme dans les cahiers : les tâches purement
 graphiques (tracer, placer) et les calculs non mentaux (grands systèmes,
@@ -154,8 +158,9 @@ caractères ASCII puis reçoivent à l'affichage l'orthographe complète
    la barre Espace bascule sur la correction (réponse attendue ou bonne
    réponse seule, selon le mode, plus corrigé) ; Échap ferme.
 5. Récupération : « Exporter image » (PNG de la séance avec corrigés, fond
-   clair, pour le cahier de textes), « Copier le bilan (texte) » ou
-   « Exporter le bilan (PNG) ».
+   clair, pour le cahier de textes), « Imprimer (A4) » (feuille papier :
+   sujet avec espace de réponse, corrigé sur une page séparée),
+   « Copier le bilan (texte) » ou « Exporter le bilan (PNG) ».
 
 COURSE AUX NOMBRES. Le bouton « Course aux nombres » (panneau de
 configuration) lance une séance spéciale dans l'esprit de la rubrique
