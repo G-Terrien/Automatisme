@@ -3,7 +3,7 @@
 // Usage : cscript //nologo _test_all.js
 // Assemble automatismes.html puis teste TOUT :
 //   1. Moteur (3000 questions, options uniques, niveau correct ; + mode reponse courte)
-//   2. Robustesse par chapitre (2nde + 1re, 6 questions a chaque fois)
+//   2. Robustesse par chapitre (2nde + 1re, seances completes)
 //   3. Generation multi-themes + rotation par graine (jours consecutifs)
 //   4. Audit qualite (LaTeX supporte, decimaux francais, doublons, enonces fixes)
 //   5. HTML : CSS critique + JS extrait evalue avec stubs DOM (en memoire)
@@ -89,21 +89,21 @@ G += errors;
   // reproductibilite du mode ouvert
   var r1o = genSession("2nde", [], 4242, undefined, "open");
   var r2o = genSession("2nde", [], 4242, undefined, "open");
-  var repro = r1o.length === r2o.length && r1o.length === 6;
+  var repro = r1o.length === r2o.length && r1o.length === 4;
   for (var ro = 0; ro < r1o.length; ro++) { if (r1o[ro].statement !== r2o[ro].statement || r1o[ro].answer !== r2o[ro].answer) repro = false; }
   if (!repro) openErr++;
   WScript.Echo("Questions ouvertes generees: " + openTotal);
   WScript.Echo(openErr === 0 ? "MODE REPONSE COURTE: OK (reponse attendue partout, reproductible)" : "MODE REPONSE COURTE: " + openErr + " ECHECS");
   G += openErr;
 
-  // nombre de questions parametrable (2 a 6, defaut 6)
+  // nombre de questions parametrable (2 a 6, defaut 4)
   var cntErr = 0;
   for (var nc = 2; nc <= 6; nc++) {
     var qsC = genSession("2nde", [], 4242 + nc, undefined, "qcm", nc);
     if (qsC.length !== nc) { cntErr++; WScript.Echo("COMPTE " + nc + " ATTENDU, TROUVE : " + qsC.length); }
   }
-  if (genSession("2nde", [], 7777).length !== 6) { cntErr++; WScript.Echo("DEFAUT : pas 6 questions sans parametre"); }
-  WScript.Echo(cntErr === 0 ? "NOMBRE DE QUESTIONS: OK (2 a 6, defaut 6)" : "NOMBRE DE QUESTIONS: " + cntErr + " ECHECS");
+  if (genSession("2nde", [], 7777).length !== 4) { cntErr++; WScript.Echo("DEFAUT : pas 4 questions sans parametre"); }
+  WScript.Echo(cntErr === 0 ? "NOMBRE DE QUESTIONS: OK (2 a 6, defaut 4)" : "NOMBRE DE QUESTIONS: " + cntErr + " ECHECS");
   G += cntErr;
 
   // audit : template distance - aucune option ne doit etre mathematiquement egale a la bonne reponse
@@ -656,7 +656,7 @@ check(("" + els.seed.value) === todayStr(), "a l ouverture, le champ graine vaut
 // --- clic Aujourd hui : remplit ET genere ---
 els.todaySeed.click();
 check(("" + els.seed.value) === todayStr(), "apres clic Aujourd'hui, graine = date du jour");
-check(state.questions.length === 6, "apres clic Aujourd'hui, 6 questions generees (trouve : " + state.questions.length + ")");
+check(state.questions.length === 4, "apres clic Aujourd'hui, 4 questions generees (trouve : " + state.questions.length + ")");
 check(els.quizPanel.style.display === "", "panneau seance affiche");
 
 // --- generation reproductible : meme graine, memes questions ---
@@ -677,7 +677,7 @@ check(els.bilanList.innerHTML.length > 200, "contenu du bilan non vide");
 // --- projection : ouvre, bascule correction, ferme ---
 els.zoomBtn.click();
 check(els.overlay.classList.contains("show") === true, "projection ouverte");
-check(els.ovGrid.innerHTML.indexOf("ovcard") >= 0, "grille des 6 questions remplie");
+check(els.ovGrid.innerHTML.indexOf("ovcard") >= 0, "grille des questions remplie");
 els.ovToggle.click();
 check(els.ovGrid.innerHTML.indexOf("ovgood") >= 0, "bascule correction : bonnes reponses affichees");
 els.ovToggle.click();
@@ -697,7 +697,7 @@ check(state.chapters.length === 0, "tout decocher");
 // --- retour 2nde et regeneration ---
 els.niveau._listeners.change({ target: { value: "2nde" } });
 els.todaySeed.click();
-check(state.questions.length === 6 && state.niveau === "2nde", "seance du jour en 2nde apres retour au niveau");
+check(state.questions.length === 4 && state.niveau === "2nde", "seance du jour en 2nde apres retour au niveau");
 
 // --- effacer les reponses ---
 els.resetAnswersBtn.click();
@@ -712,7 +712,7 @@ for (var r1 = 0; r1 < state.questions.length; r1++) before.push(state.questions[
 var seedBefore = state.seed;
 els.refreshBtn.click();
 check(state.seed !== seedBefore, "refresh : la graine change (hasard)");
-check(state.questions.length === 6, "refresh : 6 nouvelles questions");
+check(state.questions.length === 4, "refresh : 4 nouvelles questions");
 var changed = false;
 for (var r2 = 0; r2 < 6; r2++) { if (state.questions[r2].statement !== before[r2]) changed = true; }
 check(changed, "refresh : au moins une question differe");
@@ -725,9 +725,9 @@ for (var r3 = 0; r3 < state.questions.length; r3++) {
 }
 check(valid, "refresh : chaque question reste structuree et calculable (4 choix, correction)");
 els.rerollBtn.click();
-check(state.questions.length === 6, "refresh (config) : 6 questions");
+check(state.questions.length === 4, "refresh (config) : 4 questions");
 
-// --- nombre de questions : selecteur a cote du mode de reponse (2 a 6, defaut 6) ---
+// --- nombre de questions : selecteur a cote du mode de reponse (2 a 6, defaut 4) ---
 els.qCount._listeners.change({ target: { value: "4" } });
 check(state.count === 4, "selecteur Questions : state.count = 4");
 check(("" + els.generateBtn.textContent).indexOf("4 questions") >= 0, "libelle du bouton mis a jour : " + els.generateBtn.textContent);
@@ -742,7 +742,7 @@ els.generateBtn.click();
 check(state.questions.length === 2, "generation de 2 questions (trouve : " + state.questions.length + ")");
 els.qCount._listeners.change({ target: { value: "6" } });
 els.generateBtn.click();
-check(state.questions.length === 6, "retour au defaut : 6 questions");
+check(state.questions.length === 6, "selecteur 6 : 6 questions");
 
 // --- choix du type de question (optionnel) ---
 var chp5 = chaptersForLevel("2nde")[4];

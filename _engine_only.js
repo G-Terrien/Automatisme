@@ -7788,9 +7788,9 @@ function genOne(templateIndex, niveau, theme, seedKey, subtypes, mode) {
   return null;
 }
 
-// count : nombre de questions voulu (2 a 6 ; defaut 6 si absent ou hors plage)
+// count : nombre de questions voulu (2 a 6 ; defaut 4 si absent ou hors plage)
 function genSession(niveau, themes, seed, subtypes, mode, count) {
-  var nQ = count || 6; if (nQ < 2) nQ = 2; if (nQ > 6) nQ = 6; var okm = mode === "open" ? openOkMap() : null;
+  var nQ = count || 4; if (nQ < 2) nQ = 2; if (nQ > 6) nQ = 6; var okm = mode === "open" ? openOkMap() : null;
   var cat = buildCatalog();
   var chosen = themes.length ? themes : themesForLevel(cat, niveau);
   if (chosen.length === 0) return [];

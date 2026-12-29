@@ -224,9 +224,9 @@ button {
         <select id="qCount" title="Nombre de questions de la s&#233;ance">
           <option value="2">2</option>
           <option value="3">3</option>
-          <option value="4">4</option>
+          <option value="4" selected>4</option>
           <option value="5">5</option>
-          <option value="6" selected>6</option>
+          <option value="6">6</option>
         </select>
       </label>
       <label class="field">Graine du jour (reproductible)
@@ -730,7 +730,7 @@ function sameAnswer(input, expected, alt) {
 var state = {
   niveau: "2nde",
   mode: "qcm",
-  count: 6,
+  count: 4,
   chapters: [],
   chapSubtypes: {},
   expandedChaps: {},
