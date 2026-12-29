@@ -95,7 +95,7 @@ Themes fins par chapitre (2nde / 1re selon le cahier) :
 
 - PRNG Mulberry32 avec `mul32` maison (pas de `Math.imul`)
 - Graine = date du jour (reproductible jour par jour)
-- **Nombre de questions (2 a 6, defaut 6)** : selecteur a cote du mode de reponse ; `genSession(niveau, themes, seed, subtypes, mode, count)` borne `count` dans [2 ; 6] (defaut 6 si absent). Grille seance 3 colonnes (2 colonnes pour 2 ou 4 questions, classe `g2`) ; projection adaptee (classes `g2`/`g3`/`g4` sur `.ovgrid`)
+- **Nombre de questions (2 a 6, defaut 4)** : selecteur a cote du mode de reponse ; `genSession(niveau, themes, seed, subtypes, mode, count)` borne `count` dans [2 ; 6] (defaut 4 si absent). Grille seance 3 colonnes (2 colonnes pour 2 ou 4 questions, classe `g2`) ; projection adaptee (classes `g2`/`g3`/`g4` sur `.ovgrid`)
 - en mode propositions : 4 choix dont 1 correct + 3 distracteurs plausibles (erreurs frequentes eleves)
 - **Aucun doublon garanti** (3 couches) : `genOne` rejette toute question dont les 4 options se repetent (retry x40) ; `genSession` maintient un `seenStmt` des enonces deja sortis — deux questions de meme enonce ne peuvent jamais coexister dans une seance ; la rotation par graine (decalage `seed*7`) fait explorer des chapitres differents d un jour a l autre (verifie par `_test_all.js` : 6/6 themes distincts sur deux jours consecutifs)
 - Filtre par chapitres (coche/decoche, tout cocher)
