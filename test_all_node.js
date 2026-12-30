@@ -34,7 +34,7 @@ var noASCII = engCode.match(/[àâçéèêëîïôùûûüœÀÂÇÉÈÊËÎÏÔ
 if (noASCII) fail("caractere accentue dans le code moteur (contrainte cscript ASCII) : " + JSON.stringify(noASCII[0]));
 var sandbox = { console: console, Math: Math, Date: Date, RegExp: RegExp, parseInt: parseInt, parseFloat: parseFloat, isNaN: isNaN, String: String, Number: Number, Array: Array, Object: Object, JSON: JSON };
 vm.createContext(sandbox);
-vm.runInContext(eng + "\n;__export = { T: T, buildCatalog: buildCatalog, genSession: genSession, chaptersForLevel: chaptersForLevel, themesForChapters: themesForChapters, themesForLevel: themesForLevel, openOkMap: openOkMap, makeRng: makeRng, subtypeFamilies: subtypeFamilies };", sandbox);
+vm.runInContext(eng + "\n;__export = { T: T, buildCatalog: buildCatalog, genSession: genSession, genCourse: genCourse, chaptersForLevel: chaptersForLevel, themesForChapters: themesForChapters, themesForLevel: themesForLevel, openOkMap: openOkMap, makeRng: makeRng, subtypeFamilies: subtypeFamilies };", sandbox);
 var E = sandbox.__export;
 if (!E.T || E.T.length < 100) fail("moteur non charge ou T trop petit");
 console.log("1. Moteur charge : " + E.T.length + " templates, moteur ASCII pur");
@@ -89,6 +89,22 @@ var tA = firstThemes("1ere", 20261001);
 var tB = firstThemes("1ere", 20261002);
 if (tA[0] === tB[0]) fail("rotation de graine : deux jours consecutifs commencent par le meme theme");
 console.log("4. Rotation de graine OK (" + tA[0] + " vs " + tB[0] + ")");
+
+// ---------- 4b. Course reproductible ----------
+var cA = E.genCourse("2nde", 20260704, 10);
+var cB = E.genCourse("2nde", 20260704, 10);
+var cC = E.genCourse("2nde", 20260705, 10);
+if (cA.length === 0) fail("course : aucune question generee");
+if (cA.length !== cB.length) fail("course : meme graine, nombre de questions different");
+for (var c1 = 0; c1 < cA.length; c1++) {
+  if (cA[c1].statement !== cB[c1].statement) fail("course : meme graine, question " + (c1 + 1) + " differente");
+}
+var diffC = 0;
+for (var c2 = 0; c2 < Math.min(cA.length, cC.length); c2++) {
+  if (cA[c2].statement !== cC[c2].statement) diffC++;
+}
+if (diffC === 0) fail("course : graines differentes, questions identiques");
+console.log("4b. Course reproductible : meme graine = memes questions (" + cA.length + " questions)");
 
 // ---------- 5. Mode reponse courte ----------
 var okm = E.openOkMap();

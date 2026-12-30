@@ -7601,7 +7601,7 @@ function genCourse(niveau, seed, count) {
     qi++;
     var subMap = {};
     subMap[pick.sub] = 1;
-    var g = genOne(pick.idx, niveau, null, seed * 131 + qi * 1013, subMap, "open");
+    var g = genOne(pick.idx, niveau, null, seed * 31 + qi * 1013, subMap, "open");
     if (g && !seenStmt[g.statement]) { questions.push(g); seenStmt[g.statement] = 1; }
   }
   return questions;
