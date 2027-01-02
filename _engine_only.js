@@ -7788,6 +7788,28 @@ function genOne(templateIndex, niveau, theme, seedKey, subtypes, mode) {
   return null;
 }
 
+// Domaines pedagogiques (7) : utilises pour equilibrer une seance en
+// themes varies (calcul, proportion, algebre, fonction, stats, proba, geo).
+var THEME_DOMAINS = {
+  "Proportions": "proportion", "Pourcentages": "proportion",
+  "Taux d evolution": "proportion", "Taux global d evolution": "proportion",
+  "Evolution reciproque": "proportion",
+  "Comparer deux nombres": "calcul", "Fractions": "calcul", "Puissances": "calcul",
+  "Nombres et ecritures": "calcul", "Ordre de grandeur": "calcul",
+  "Conversions d unites": "calcul",
+  "Calcul litteral": "algebre", "Developper et factoriser": "algebre",
+  "Equations": "algebre", "Inequations et signe": "algebre",
+  "Isoler une variable": "algebre", "Resoudre un probleme": "algebre",
+  "Images et antecedents": "fonction", "Equation de courbe": "fonction",
+  "Fonctions affines": "fonction", "Lecture graphique": "fonction",
+  "Lecture graphique droites": "fonction", "Etude graphique": "fonction",
+  "Indicateurs statistiques": "stats", "Lire des donnees": "stats",
+  "Probabilites": "proba", "Probabilites conditionnelles": "proba",
+  "Reperage": "geo", "Perimetres aires et volumes": "geo",
+  "Pythagore Thales trigonometrie": "geo"
+};
+function themeDomain(th) { return THEME_DOMAINS[th] || "autre"; }
+
 // count : nombre de questions voulu (2 a 6 ; defaut 4 si absent ou hors plage)
 function genSession(niveau, themes, seed, subtypes, mode, count) {
   var nQ = count || 4; if (nQ < 2) nQ = 2; if (nQ > 6) nQ = 6; var okm = mode === "open" ? openOkMap() : null;
@@ -7797,12 +7819,22 @@ function genSession(niveau, themes, seed, subtypes, mode, count) {
   var questions = [];
   var used = {};
   var seenStmt = {};
+  var domUsed = {};
   var qi = 0;
   // rotation dependant de la graine : les jours successifs explorent des chapitres differents
   var off = (seed * 7) % chosen.length;
   while (questions.length < nQ && qi < 300) {
     qi++;
     var th = chosen[(off + qi - 1) % chosen.length];
+    // Equilibrage des domaines : tant qu un domaine inutilise reste disponible
+    // dans la selection, on avance (de maniere deterministe) plutot que de
+    // empiler deux questions du meme domaine.
+    if (domUsed[themeDomain(th)]) {
+      for (var probe = 1; probe < chosen.length; probe++) {
+        var thAlt = chosen[(off + qi - 1 + probe) % chosen.length];
+        if (!domUsed[themeDomain(thAlt)]) { th = thAlt; qi += probe; break; }
+      }
+    }
     var cands = [];
     var arr = cat[niveau][th] || [];
     if (subtypes) {
@@ -7831,7 +7863,7 @@ function genSession(niveau, themes, seed, subtypes, mode, count) {
     var rSel = makeRng(seed + qi * 131);
     var obj = cands[Math.floor(rSel() * cands.length)];
     var q = genOne(obj.idx, niveau, th, seed * 31 + qi * 1013, subtypes, mode);
-    if (q && !seenStmt[q.statement]) { questions.push(q); used[obj.idx] = true; seenStmt[q.statement] = true; }
+    if (q && !seenStmt[q.statement]) { questions.push(q); used[obj.idx] = true; seenStmt[q.statement] = true; domUsed[themeDomain(th)] = true; }
   }
   var extra = 0;
   while (questions.length < nQ && extra < 300) {

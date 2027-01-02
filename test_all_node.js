@@ -139,14 +139,64 @@ for (var s = 0; s < E.T.length; s++) {
 console.log("6. SVG des options : aucun caractere XML invalide");
 
 // ---------- 7. Verifications statiques de l UI ----------
-var ids = ["exportBtn", "printBtn", "revealBtn", "quizGrid", "bilanPanel", "printRoot"];
+var ids = ["exportBtn", "printBtn", "printCorrBtn", "shareBtn", "themeBtn", "revealBtn", "quizGrid", "bilanPanel", "printRoot"];
 for (var ii = 0; ii < ids.length; ii++) {
   if (out.indexOf('id="' + ids[ii] + '"') === -1) fail("id UI manquant dans le HTML assemble : " + ids[ii]);
 }
 if (out.indexOf("%%ENGINE%%") !== -1) fail("placeholder restant dans automatismes.html");
 if (out.indexOf("@media print") === -1) fail("CSS d impression absent");
-if (out.indexOf("printBtn\").addEventListener") === -1) fail("bouton d impression non branche");
-console.log("7. UI statique : ids, CSS print, branchement du bouton, OK");
+if (out.indexOf("printBtn\").addEventListener") === -1) fail("bouton d impression sujet non branche");
+if (out.indexOf("printCorrBtn\").addEventListener") === -1) fail("bouton d impression corrige non branche");
+if (out.indexOf("shareBtn\").addEventListener") === -1) fail("bouton de partage non branche");
+if (out.indexOf("body.light") === -1) fail("theme clair absent du CSS");
+if (out.indexOf("URL_CFG") === -1) fail("lecture des parametres d URL absente");
+console.log("7. UI statique : ids, CSS print, theme clair, partage URL, OK");
+
+// ---------- 8. Non-regression des graines ----------
+// Les sessions de reference sont figees dans test_seeds_ref.json.
+// Si le generateur change VOLONTAIREMENT, regenerer via :
+//   node tools/make_seeds_ref.js
+function dumpSession(code) {
+  var qs = vm.runInContext(code, sandbox);
+  var lines = [];
+  for (var i = 0; i < qs.length; i++) {
+    var q = qs[i];
+    lines.push((q.statement || "").replace(/\s+/g, " ") + " :: " + (q.answer !== undefined ? q.answer : q.options[q.correctIndex]));
+  }
+  return lines;
+}
+var ref = JSON.parse(fs.readFileSync("test_seeds_ref.json", "utf8"));
+var cases = [
+  ["s1", 'genSession("2nde", [], 7777, null, "qcm", 4)'],
+  ["s2", 'genSession("1ere", [], 4242, null, "open", 4)'],
+  ["s3", 'genSession("1ere", ["Proportions","Fractions"], 2026, null, "qcm", 6)']
+];
+for (var c = 0; c < cases.length; c++) {
+  var got = dumpSession(cases[c][1]);
+  var want = ref[cases[c][0]];
+  if (!want || want.length !== got.length) fail("non-regression " + cases[c][0] + " : longueur " + got.length + " != " + (want ? want.length : "absente") + " (regenerer test_seeds_ref.js si le changement est volontaire)");
+  for (var g = 0; g < got.length; g++) {
+    if (got[g] !== want[g]) fail("non-regression " + cases[c][0] + " ligne " + (g + 1) + " :\n  attendu : " + want[g] + "\n  obtenu : " + got[g] + "\n(regenerer via node tools/make_seeds_ref.js si le changement est volontaire)");
+  }
+}
+console.log("8. Non-regression des graines : 3 sessions de reference identiques");
+
+// ---------- 9. Equilibrage des domaines ----------
+function domainsOf(qs) {
+  var seenD = {}, nD = 0;
+  for (var z = 0; z < qs.length; z++) {
+    var dd = vm.runInContext("themeDomain(" + JSON.stringify(qs[z].theme) + ")", sandbox);
+    if (!seenD[dd]) { seenD[dd] = true; nD++; }
+  }
+  return nD;
+}
+for (var s9 = 0; s9 < 10; s9++) {
+  var q6 = vm.runInContext('genSession("1ere", [], ' + (20261001 + s9) + ', null, "qcm", 6)', sandbox);
+  if (domainsOf(q6) < 5) fail("equilibrage : 6 questions couvrent moins de 5 domaines (graine " + (20261001 + s9) + ")");
+  var q4 = vm.runInContext('genSession("2nde", [], ' + (20261001 + s9) + ', null, "qcm", 4)', sandbox);
+  if (domainsOf(q4) < 4) fail("equilibrage : 4 questions couvrent moins de 4 domaines (graine " + (20261001 + s9) + ")");
+}
+console.log("9. Equilibrage des domaines : 10 graines x 2 niveaux, diversite garantee");
 
 console.log("VALIDATION COMPLETE: OK");
 process.exit(0);
