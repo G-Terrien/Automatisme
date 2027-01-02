@@ -1,6 +1,6 @@
 ==========================================================================
 AUTOMATISMES — Seconde & Première
-Fichier de référence : LISEZMOI.txt — version 0.8
+Fichier de référence : LISEZMOI.txt — version 0.9
 ==========================================================================
 
 1. CE QU'EST LE PROGRAMME
@@ -127,6 +127,13 @@ exactement comme les cahiers :
   « vérifier que… puis en déduire… » — vérification d'une racine d'un
   trinôme puis équation produit nul, et vérification d'une écriture
   (a−b)(a+b) puis calcul par identité remarquable.
+- Ergonomie et partage (version 0.9) : les séances mélangées sont
+  équilibrées par domaines (une question n'occupe pas deux fois le même
+  domaine tant qu'un domaine inutilisé reste disponible) ; « Copier le
+  lien » produit une URL qui rouvre exactement la même séance (niveau,
+  mode, nombre, chapitres, graine) ; le sujet et le corrigé s'impriment
+  sur des feuilles A4 séparées, à distribuer ; un thème clair peut
+  remplacer le thème sombre (bouton du bandeau, choix mémorisé).
 
 Sont volontairement absents, comme dans les cahiers : les tâches purement
 graphiques (tracer, placer) et les calculs non mentaux (grands systèmes,
@@ -158,9 +165,10 @@ caractères ASCII puis reçoivent à l'affichage l'orthographe complète
    la barre Espace bascule sur la correction (réponse attendue ou bonne
    réponse seule, selon le mode, plus corrigé) ; Échap ferme.
 5. Récupération : « Exporter image » (PNG de la séance avec corrigés, fond
-   clair, pour le cahier de textes), « Imprimer (A4) » (feuille papier :
-   sujet avec espace de réponse, corrigé sur une page séparée),
-   « Copier le bilan (texte) » ou « Exporter le bilan (PNG) ».
+   clair, pour le cahier de textes), « Imprimer sujet (A4) » et
+   « Imprimer corrigé (A4) » (feuilles séparées : le sujet se distribue
+   sans son corrigé), « Copier le lien » (URL rouvrant exactement cette
+   séance), « Copier le bilan (texte) » ou « Exporter le bilan (PNG) ».
 
 COURSE AUX NOMBRES. Le bouton « Course aux nombres » (panneau de
 configuration) lance une séance spéciale dans l'esprit de la rubrique

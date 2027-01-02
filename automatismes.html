@@ -169,6 +169,28 @@ button {
   header h1 { font-size: 1.1rem; }
 }
 #printRoot { display: none; }
+/* Theme clair (bascule via le bouton du header, memorisee en localStorage) */
+body.light { background: #f1f5f9; color: #1f2937; }
+body.light header { background: linear-gradient(135deg, #e0f2fe, #f1f5f9); border-bottom-color: #0ea5e9; box-shadow: 0 4px 20px rgba(0,0,0,.08); }
+body.light header .sub { color: #475569; }
+body.light .panel { background: #ffffff; border-color: #cbd5e1; }
+body.light .panel h2 { color: #0369a1; }
+body.light select, body.light input { background: #ffffff; color: #1f2937; border-color: #94a3b8; }
+body.light .btn-secondary { background: #e2e8f0; color: #1f2937; }
+body.light .btn-secondary:hover { background: #cbd5e1; }
+body.light .btn-ghost { color: #475569; border-color: #94a3b8; }
+body.light .btn-ghost:hover { color: #1f2937; border-color: #0ea5e9; }
+body.light .chip { background: #ffffff; border-color: #cbd5e1; color: #1f2937; }
+body.light .chip:hover { border-color: #0ea5e9; background: #f0f9ff; }
+body.light .chip.active { background: #0ea5e9; color: #ffffff; border-color: #0ea5e9; }
+body.light .chip .subchip { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+body.light .qcard { background: #ffffff; border-color: #cbd5e1; }
+body.light .opt { background: #ffffff; border-color: #cbd5e1; color: #1f2937; }
+body.light .opt:hover { border-color: #0ea5e9; background: #f0f9ff; }
+body.light .corr-box { background: #eff6ff; color: #334155; }
+body.light .ovcard { background: #ffffff; border-color: #cbd5e1; }
+body.light .hint { color: #475569; }
+body.light .progress { background: #e2e8f0; }
 .p-doc { font-family: "Segoe UI", system-ui, sans-serif; color: #111; }
 .p-head { border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 14px; }
 .p-title { font-size: 17px; font-weight: 700; }
@@ -192,8 +214,13 @@ button {
 <body>
 <div id="printRoot"></div>
 <header>
-  <h1>Automatismes <span class="badge">Rituel début d'heure</span></h1>
-  <div class="sub">Seconde &amp; Première — épreuve anticipée sans calculatrice — automatismes des cahiers Mathaléa (BO 2026)</div>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+    <div>
+      <h1>Automatismes <span class="badge">Rituel début d'heure</span></h1>
+      <div class="sub">Seconde &amp; Première — épreuve anticipée sans calculatrice — automatismes des cahiers Mathaléa (BO 2026)</div>
+    </div>
+    <button class="btn-ghost" id="themeBtn" title="Basculer entre thème sombre et clair" style="flex-shrink:0">clair</button>
+  </div>
 </header>
 <main>
   <section class="panel" id="cfgPanel">
@@ -206,7 +233,7 @@ button {
         3. La graine rend la s&#233;ance reproductible : m&#234;me graine = m&#234;mes questions, aujourd'hui comme chez un coll&#232;gue.<br>
         4. &#171; G&#233;n&#233;rer &#187; : les &#233;l&#232;ves r&#233;pondent sur ardoise ou papier, puis &#171; Corriger la s&#233;ance &#187;.<br>
         5. &#171; Vid&#233;oprojeter &#187; : les questions en plein &#233;cran, puis la correction sans les mauvaises r&#233;ponses (Espace = basculer, &#201;chap = fermer).<br>
-        6. &#171; Exporter image &#187; : un PNG questions + corrig&#233;s pour le cahier de textes ; le bilan se copie en texte ou s'exporte en PNG.<br>
+        6. &#171; Exporter image &#187; (PNG), &#171; Imprimer sujet (A4)&#187; et &#171; Imprimer corrig&#233; (A4)&#187; (feuilles s&#233;par&#233;es &#224; distribuer), &#171; Copier le lien&#187; (rouvre exactement cette s&#233;ance) ; le bilan se copie en texte ou s'exporte en PNG.<br>
         Tout est calculable de t&#234;te, sans calculatrice, conform&#233;ment aux cahiers d'automatismes.
       </div>
     </details>
@@ -261,7 +288,9 @@ button {
       <button class="btn-secondary" id="resetAnswersBtn">Effacer mes réponses</button>
       <button class="btn-secondary" id="zoomBtn">Vidéoprojeter (zoom)</button>
       <button class="btn-secondary" id="exportBtn" title="Image PNG des questions avec corriges, a coller dans le cahier de textes">Exporter image (PNG)</button>
-      <button class="btn-secondary" id="printBtn" title="Feuille A4 : sujet avec espace de reponse, puis corrige sur page separee">Imprimer (A4)</button>
+      <button class="btn-secondary" id="printBtn" title="Feuille A4 du sujet, a distribuer sans le corrige">Imprimer sujet (A4)</button>
+      <button class="btn-secondary" id="printCorrBtn" title="Corrige A4, a imprimer separement du sujet">Imprimer corrigé (A4)</button>
+      <button class="btn-secondary" id="shareBtn" title="Copier un lien qui rouvre exactement cette seance (niveau, mode, nombre, chapitres, graine)">Copier le lien</button>
       <button class="btn-secondary" id="refreshBtn" title="Nouvelles valeurs aleatoires, memes chapitres">Refresh</button>
       <button class="btn-ghost" id="backToCfgBtn">Retour config</button>
     </div>
@@ -281,7 +310,7 @@ button {
 </main>
 
 <footer style="text-align:center;color:#64748b;font-size:.78rem;padding:8px 20px 26px">
-  G&#233;n&#233;rateur d'automatismes &#8212; Seconde &amp; Premi&#232;re &#8212; cahiers MathAL&#233;a &#8212; &#233;preuve anticip&#233;e sans calculatrice &#8212; version 0.8
+  G&#233;n&#233;rateur d'automatismes &#8212; Seconde &amp; Premi&#232;re &#8212; cahiers MathAL&#233;a &#8212; &#233;preuve anticip&#233;e sans calculatrice &#8212; version 0.9
 </footer>
 
 <div class="overlay" id="overlay">
@@ -8092,6 +8121,28 @@ function genOne(templateIndex, niveau, theme, seedKey, subtypes, mode) {
   return null;
 }
 
+// Domaines pedagogiques (7) : utilises pour equilibrer une seance en
+// themes varies (calcul, proportion, algebre, fonction, stats, proba, geo).
+var THEME_DOMAINS = {
+  "Proportions": "proportion", "Pourcentages": "proportion",
+  "Taux d evolution": "proportion", "Taux global d evolution": "proportion",
+  "Evolution reciproque": "proportion",
+  "Comparer deux nombres": "calcul", "Fractions": "calcul", "Puissances": "calcul",
+  "Nombres et ecritures": "calcul", "Ordre de grandeur": "calcul",
+  "Conversions d unites": "calcul",
+  "Calcul litteral": "algebre", "Developper et factoriser": "algebre",
+  "Equations": "algebre", "Inequations et signe": "algebre",
+  "Isoler une variable": "algebre", "Resoudre un probleme": "algebre",
+  "Images et antecedents": "fonction", "Equation de courbe": "fonction",
+  "Fonctions affines": "fonction", "Lecture graphique": "fonction",
+  "Lecture graphique droites": "fonction", "Etude graphique": "fonction",
+  "Indicateurs statistiques": "stats", "Lire des donnees": "stats",
+  "Probabilites": "proba", "Probabilites conditionnelles": "proba",
+  "Reperage": "geo", "Perimetres aires et volumes": "geo",
+  "Pythagore Thales trigonometrie": "geo"
+};
+function themeDomain(th) { return THEME_DOMAINS[th] || "autre"; }
+
 // count : nombre de questions voulu (2 a 6 ; defaut 4 si absent ou hors plage)
 function genSession(niveau, themes, seed, subtypes, mode, count) {
   var nQ = count || 4; if (nQ < 2) nQ = 2; if (nQ > 6) nQ = 6; var okm = mode === "open" ? openOkMap() : null;
@@ -8101,12 +8152,22 @@ function genSession(niveau, themes, seed, subtypes, mode, count) {
   var questions = [];
   var used = {};
   var seenStmt = {};
+  var domUsed = {};
   var qi = 0;
   // rotation dependant de la graine : les jours successifs explorent des chapitres differents
   var off = (seed * 7) % chosen.length;
   while (questions.length < nQ && qi < 300) {
     qi++;
     var th = chosen[(off + qi - 1) % chosen.length];
+    // Equilibrage des domaines : tant qu un domaine inutilise reste disponible
+    // dans la selection, on avance (de maniere deterministe) plutot que de
+    // empiler deux questions du meme domaine.
+    if (domUsed[themeDomain(th)]) {
+      for (var probe = 1; probe < chosen.length; probe++) {
+        var thAlt = chosen[(off + qi - 1 + probe) % chosen.length];
+        if (!domUsed[themeDomain(thAlt)]) { th = thAlt; qi += probe; break; }
+      }
+    }
     var cands = [];
     var arr = cat[niveau][th] || [];
     if (subtypes) {
@@ -8135,7 +8196,7 @@ function genSession(niveau, themes, seed, subtypes, mode, count) {
     var rSel = makeRng(seed + qi * 131);
     var obj = cands[Math.floor(rSel() * cands.length)];
     var q = genOne(obj.idx, niveau, th, seed * 31 + qi * 1013, subtypes, mode);
-    if (q && !seenStmt[q.statement]) { questions.push(q); used[obj.idx] = true; seenStmt[q.statement] = true; }
+    if (q && !seenStmt[q.statement]) { questions.push(q); used[obj.idx] = true; seenStmt[q.statement] = true; domUsed[themeDomain(th)] = true; }
   }
   var extra = 0;
   while (questions.length < nQ && extra < 300) {
@@ -9430,53 +9491,104 @@ $("zoomBtn").addEventListener("click", function () { openZoom(0); });
 $("exportBtn").addEventListener("click", function () { exportPng(); });
 
 // ============================================================
-// IMPRESSION A4 : sujet avec espace de reponse, corrige page suivante
+// IMPRESSION A4 : sujet et corrige imprimables separement
 // ============================================================
-function printBuildDoc() {
+function printBuildDoc(mode) {
   var d = new Date();
   var dateStr = d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear();
   var chapStr = state.chapters.length ? state.chapters.join(" ; ") : "Mélange varié (tous chapitres)";
   var h = "<div class='p-doc'>";
-  h += "<div class='p-head'><div class='p-title'>Automatismes — " + (state.niveau === "2nde" ? "Seconde" : "Première") + " — sujet</div>";
-  h += "<div class='p-sub'>" + dateStr + " — graine " + state.seed + " — " + escHtml(fr(chapStr)) + " — Sans calculatrice</div></div>";
-  for (var i = 0; i < state.questions.length; i++) {
-    var q = state.questions[i];
-    h += "<div class='p-q'>";
-    h += "<div class='p-qh'>Question " + (i + 1) + "</div>";
-    h += "<div class='p-qs'>" + renderMath(q.statement) + "</div>";
-    if (state.mode !== "open") {
-      for (var o = 0; o < q.options.length; o++) {
-        h += "<div class='p-opt'>" + LETTERS[o] + ") " + renderMath(q.options[o]) + "</div>";
+  if (mode !== "corrige") {
+    h += "<div class='p-head'><div class='p-title'>Automatismes — " + (state.niveau === "2nde" ? "Seconde" : "Première") + " — sujet</div>";
+    h += "<div class='p-sub'>" + dateStr + " — graine " + state.seed + " — " + escHtml(fr(chapStr)) + " — Sans calculatrice</div></div>";
+    for (var i = 0; i < state.questions.length; i++) {
+      var q = state.questions[i];
+      h += "<div class='p-q'>";
+      h += "<div class='p-qh'>Question " + (i + 1) + "</div>";
+      h += "<div class='p-qs'>" + renderMath(q.statement) + "</div>";
+      if (state.mode !== "open") {
+        for (var o = 0; o < q.options.length; o++) {
+          h += "<div class='p-opt'>" + LETTERS[o] + ") " + renderMath(q.options[o]) + "</div>";
+        }
       }
+      h += "<div class='p-lines'></div>";
+      h += "</div>";
     }
-    h += "<div class='p-lines'></div>";
-    h += "</div>";
   }
-  h += "<div class='p-corrbreak'></div>";
-  h += "<div class='p-head'><div class='p-title'>Automatismes — " + (state.niveau === "2nde" ? "Seconde" : "Première") + " — corrigé</div>";
-  h += "<div class='p-sub'>Mêmes questions, graine " + state.seed + "</div></div>";
-  for (var j = 0; j < state.questions.length; j++) {
-    var qq = state.questions[j];
-    h += "<div class='p-corrq'><b>" + (j + 1) + ")</b> " + renderMath(qq.statement);
-    if (state.mode === "open") {
-      h += " <span class='p-ans'>Réponse : " + renderMath(qq.answer) + "</span>";
-    } else {
-      h += " <span class='p-ans'>Réponse : " + LETTERS[qq.correctIndex] + ") " + renderMath(qq.options[qq.correctIndex]) + "</span>";
+  if (mode === "corrige") {
+    h += "<div class='p-head'><div class='p-title'>Automatismes — " + (state.niveau === "2nde" ? "Seconde" : "Première") + " — corrigé</div>";
+    h += "<div class='p-sub'>Graine " + state.seed + " — " + dateStr + "</div></div>";
+    for (var j = 0; j < state.questions.length; j++) {
+      var qq = state.questions[j];
+      h += "<div class='p-corrq'><b>" + (j + 1) + ")</b> " + renderMath(qq.statement);
+      if (state.mode === "open") {
+        h += " <span class='p-ans'>Réponse : " + renderMath(qq.answer) + "</span>";
+      } else {
+        h += " <span class='p-ans'>Réponse : " + LETTERS[qq.correctIndex] + ") " + renderMath(qq.options[qq.correctIndex]) + "</span>";
+      }
+      h += "<div class='p-corr'>" + renderMath(qq.correction) + "</div></div>";
     }
-    h += "<div class='p-corr'>" + renderMath(qq.correction) + "</div></div>";
   }
   h += "</div>";
   return h;
 }
 
-function printDoc() {
+function printDoc(mode) {
   if (!state.questions.length) return;
   var root = $("printRoot");
-  root.innerHTML = printBuildDoc();
+  root.innerHTML = printBuildDoc(mode);
   window.print();
 }
 
-$("printBtn").addEventListener("click", function () { printDoc(); });
+$("printBtn").addEventListener("click", function () { printDoc("sujet"); });
+$("printCorrBtn").addEventListener("click", function () { printDoc("corrige"); });
+
+// ============================================================
+// SEANCE PARTAGEABLE PAR URL (niveau, mode, nombre, chapitres, graine)
+// ============================================================
+function sessionUrl() {
+  var chs = chaptersForLevel(state.niveau);
+  var nums = [];
+  for (var i = 0; i < state.chapters.length; i++) {
+    for (var c = 0; c < chs.length; c++) { if (chs[c].titre === state.chapters[i]) { nums.push(c + 1); break; } }
+  }
+  var base = location.href.split("#")[0].split("?")[0];
+  var u = base + "?niv=" + encodeURIComponent(state.niveau)
+    + "&mode=" + (state.mode === "open" ? "open" : "qcm")
+    + "&n=" + state.count
+    + "&graine=" + state.seed;
+  if (nums.length) u += "&ch=" + nums.join(";");
+  return u;
+}
+
+$("shareBtn").addEventListener("click", function () {
+  var u = sessionUrl();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(u).then(function () {
+      $("shareBtn").textContent = "Lien copié !";
+      setTimeout(function () { $("shareBtn").textContent = "Copier le lien"; }, 1800);
+    }, function () { window.prompt("Copiez le lien de la séance :", u); });
+  } else {
+    window.prompt("Copiez le lien de la séance :", u);
+  }
+});
+
+// ============================================================
+// THEME CLAIR/SOMBRE (memorise localement)
+// ============================================================
+function applyTheme(light) {
+  document.body.classList.toggle("light", light);
+  $("themeBtn").textContent = light ? "sombre" : "clair";
+  try { localStorage.setItem("automatismes_light", light ? "1" : "0"); } catch (e) {}
+}
+$("themeBtn").addEventListener("click", function () {
+  applyTheme(!document.body.classList.contains("light"));
+});
+(function () {
+  var lt = false;
+  try { lt = localStorage.getItem("automatismes_light") === "1"; } catch (e) {}
+  if (lt) applyTheme(true);
+})();
 
 $("copyBilanBtn").addEventListener("click", function () { copyBilan(); });
 
@@ -9500,13 +9612,56 @@ document.addEventListener("keydown", function (e) {
   }
 });
 
-// INIT : la graine proposee des l ouverture est celle du jour
+// INIT : la graine proposee des l ouverture est celle du jour ;
+// si l URL contient une configuration partagee, on la reapplique et on genere.
+var URL_CFG = null;
 (function () {
   var d0 = new Date();
   $("seed").value = d0.getFullYear() * 10000 + (d0.getMonth() + 1) * 100 + d0.getDate();
+  var p = {};
+  try {
+    var qs = location.search.substring(1).split("&");
+    for (var i = 0; i < qs.length; i++) {
+      var kv = qs[i].split("=");
+      if (kv[0]) p[decodeURIComponent(kv[0])] = decodeURIComponent(kv[1] || "");
+    }
+  } catch (e) { p = {}; }
+  if (p.niv === "2nde" || p.niv === "1ere") {
+    URL_CFG = {
+      niv: p.niv,
+      mode: p.mode === "open" ? "open" : "qcm",
+      n: Math.min(6, Math.max(2, parseInt(p.n, 10) || 4)),
+      graine: parseInt(p.graine, 10) || 0,
+      ch: p.ch || ""
+    };
+  }
 })();
 renderChapters();
 updateGenerateLabel();
+(function () {
+  if (!URL_CFG) return;
+  state.niveau = URL_CFG.niv;
+  $("niveau").value = URL_CFG.niv;
+  state.mode = URL_CFG.mode;
+  $("propMode").checked = (URL_CFG.mode !== "open");
+  state.count = URL_CFG.n;
+  $("qCount").value = "" + URL_CFG.n;
+  if (URL_CFG.graine) $("seed").value = URL_CFG.graine;
+  state.chapters = [];
+  if (URL_CFG.ch) {
+    var chs = chaptersForLevel(URL_CFG.niv);
+    var parts = URL_CFG.ch.split(";");
+    for (var i = 0; i < parts.length; i++) {
+      var num = parseInt(parts[i], 10);
+      if (num >= 1 && num <= chs.length) state.chapters.push(chs[num - 1].titre);
+    }
+  }
+  state.chapSubtypes = {};
+  state.expandedChaps = {};
+  renderChapters();
+  updateGenerateLabel();
+  doGenerate(false);
+})();
 </script>
 </body>
 </html>
