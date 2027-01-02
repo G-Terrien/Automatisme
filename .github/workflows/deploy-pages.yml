@@ -3,6 +3,8 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -32,11 +34,13 @@ jobs:
         run: node test_all_node.js
 
       - name: Preparer le site (index.html)
+        if: github.event_name == 'push'
         run: |
           mkdir -p site
           cp automatismes.html site/index.html
 
       - name: Deployer sur gh-pages
+        if: github.event_name == 'push'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

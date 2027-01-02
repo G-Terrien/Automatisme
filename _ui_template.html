@@ -281,7 +281,7 @@ button {
 </main>
 
 <footer style="text-align:center;color:#64748b;font-size:.78rem;padding:8px 20px 26px">
-  G&#233;n&#233;rateur d'automatismes &#8212; Seconde &amp; Premi&#232;re &#8212; cahiers MathAL&#233;a &#8212; &#233;preuve anticip&#233;e sans calculatrice &#8212; version 0.7
+  G&#233;n&#233;rateur d'automatismes &#8212; Seconde &amp; Premi&#232;re &#8212; cahiers MathAL&#233;a &#8212; &#233;preuve anticip&#233;e sans calculatrice &#8212; version 0.8
 </footer>
 
 <div class="overlay" id="overlay">
@@ -903,10 +903,19 @@ function updateThemeCount() {
   $("themeCount").textContent = n ? "( " + n + " sélectionné" + (n > 1 ? "s" : "") + " )" : "(aucun = mélange varié)";
 }
 
+// Garde-fou graine : borne deterministe dans ]0 ; 2^31-1[ (Mulberry32 tronque a 32 bits signes)
+function normSeed(v) {
+  var s = parseInt(v, 10);
+  if (!s || s < 0) return 0;
+  return (s % 2147483647) || 1;
+}
+function todaySeedValue() {
+  var d = new Date();
+  return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+}
 function doGenerate(newSeed) {
   if (state.course) { stopCourseTimer(); state.course = null; }
-  if (newSeed) state.seed = newSeed;
-  else state.seed = parseInt($("seed").value, 10) || Math.floor(Math.random() * 1e9);
+  state.seed = normSeed(newSeed || $("seed").value) || Math.floor(Math.random() * 1e9);
   $("seed").value = state.seed;
   var subSel = null, nSub = 0;
   for (var ci = 0; ci < state.chapters.length; ci++) {
@@ -1471,7 +1480,7 @@ function doCourse() {
   state.mode = "open";
   $("propMode").checked = false;
   updateModeHint();
-  state.seed = Math.floor(Math.random() * 1e9);
+  state.seed = normSeed($("seed").value) || todaySeedValue();
   $("seed").value = state.seed;
   state.questions = genCourse(state.niveau, state.seed, 10);
   state.answers = [];
@@ -1512,9 +1521,7 @@ function updateModeHint() {
 }
 
 $("todaySeed").addEventListener("click", function () {
-  var d = new Date();
-  var s = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
-  $("seed").value = s;
+  $("seed").value = todaySeedValue();
   doGenerate(false);
 });
 

@@ -1,6 +1,6 @@
 ==========================================================================
 AUTOMATISMES — Seconde & Première
-Fichier de référence : LISEZMOI.txt — version 0.7
+Fichier de référence : LISEZMOI.txt — version 0.8
 ==========================================================================
 
 1. CE QU'EST LE PROGRAMME
@@ -170,7 +170,12 @@ moyennes, probabilités, géométrie élémentaire — sans lien avec les
 chapitres choisis), en réponse courte, chronométrées 3 minutes. Le
 compteur est affiché pendant la course ; à son expiration (ou au clic sur
 « Corriger la séance »), la correction et le score sont affichés. Toute
-nouvelle génération normale met fin à la course.
+nouvelle génération normale met fin à la course. La course est
+reproductible : elle utilise la graine affichée (celle du jour par
+défaut) — même graine, mêmes 10 questions ; le bouton « Refresh »
+donne une course inédite. Toute graine saisie est ramenée
+déterministement dans la plage valide ]0 ; 2^31−1[ (modulo
+2 147 483 647).
 
 
 6. LIMITES ASSUMÉES
